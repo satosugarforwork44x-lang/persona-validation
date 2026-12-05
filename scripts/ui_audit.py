@@ -114,7 +114,7 @@ def large(t: dict) -> bool:
 
 
 # ---------- personas ----------
-def load_personas(paths: list[Path], seed: str, roles_ui: dict) -> list[dict]:
+def load_personas(paths: list[Path], seed: str, roles_ui: dict, role_lang: dict | None = None) -> list[dict]:
     out = []
     for path in paths:
         d = json.loads(path.read_text(encoding="utf-8"))
@@ -129,7 +129,7 @@ def load_personas(paths: list[Path], seed: str, roles_ui: dict) -> list[dict]:
                 rng = random.Random(f"{seed}:ui:{p['id']}")
                 ui = make_ui(rng, mobile, share, roles_ui.get(role), p.get("traits"))
             out.append({"id": p["id"], "role": role, "mobile": mobile, "goal": p.get("goal"),
-                        "lang": ctx.get("lang") or p.get("lang"), "ui": ui, "src": path.name})
+                        "lang": ctx.get("lang") or p.get("lang") or (role_lang or {}).get(role), "ui": ui, "src": path.name})
     return out
 
 
@@ -247,7 +247,7 @@ def main() -> None:
     goals = cfg.get("goals", {})
     if cfg.get("journey"):
         goals = {**{k: v for k, v in json.loads((base / cfg["journey"]).read_text(encoding="utf-8"))["goals"].items() if v}, **goals}
-    people = load_personas(a.personas, cfg.get("seed", "persona-validation"), cfg.get("roles_ui", {}))
+    people = load_personas(a.personas, cfg.get("seed", "persona-validation"), cfg.get("roles_ui", {}), cfg.get("role_lang"))
     screens = cfg["screens"]
     for sc in screens:
         if not sc["url"].startswith(("file:", "http")):
