@@ -34,7 +34,7 @@ The visible height is smaller than the screen: browser bars, the OS bar, and in-
 |---|---|---|
 | `font_scale` | 1.0, 1.3, 2.0 (Android and some browsers apply large text to web pages) | narrower effective viewport (width ÷ scale). An approximation: real text scaling changes only text |
 | `color_scheme` | light, dark | renders with `prefers-color-scheme: dark` |
-| `forced_colors` | Windows high-contrast themes | renders with `forced-colors: active`; flags controls that are only visible by background colour |
+| `forced_colors` | Windows high-contrast themes | renders with `forced-colors: active`; flags buttons with no border, which then look like plain text because backgrounds are replaced |
 | `reduced_motion` | on/off | `prefers-reduced-motion: reduce` |
 
 ## Browsers
