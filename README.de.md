@@ -8,11 +8,13 @@ Ein Skill, mit dem man viele realistische, quellenbasierte Personas erstellt und
 
 | Schritt | Inhalt |
 |---|---|
+| Produktprofil zuerst | Für wen das Produkt ist und für wen nicht (damit keine Personas angewendet werden, die es nie nutzen würden), Minderjährige, verwaltete Geräte, sensible Nutzung, Austausch zwischen Nutzenden, Geräteanteile |
 | Personas erstellen | Rolle und Ziel, Persönlichkeit (Big Five als kontinuierliche Werte), Ehrlichkeit (sechs Stile), Selbstdarstellung im Netz, Generation, Kultur und Sprache, Gerät, Geduld, Lesegeschwindigkeit |
 | Erwartungen zuerst festlegen | Was jede Person erhalten muss, was nicht erscheinen darf und ob das Produkt ihre Verzerrung erkennen kann |
 | Mit dem echten Produkt durchspielen | Playwright antwortet wie jede Persona und prüft die Erwartungen (Smartphone- und Desktop-Breite) |
 | Wege abschätzen | Verweildauer, Abbrüche und Zielerreichung per Monte-Carlo-Simulation mit belegten Annahmen |
-| Bildschirme prüfen (UI) | Personas erhalten Farbsehen, Einhandbedienung, Alterssichtigkeit und Zoom, reduzierte Bewegung und Stress; dann werden Bildschirme und Design-Entwürfe nach WCAG 2.2 geprüft (Kontrast, Zielgröße, Schriftgröße, Umbruch, Zielwörter auf dem ersten Bildschirm) |
+| Missbrauch prüfen | Menschen, die das Produkt gegen andere einsetzen würden (kontrollierende Partner, wer Ergebnisse als Waffe nutzt, Belästigung, Identitätsbetrug u. a.), ihre Zielpersonen und die eigenen Dark Patterns des Produkts |
+| Bildschirme prüfen (UI) | Personas erhalten ein Gerät (vom 320-px-Smartphone bis zu Tablet, Laptop und Desktop, hoch und quer), Schriftskalierung, Dunkelmodus, erzwungene Farben, In-App-Browser, Netz, verwaltetes Gerät, Farbsehen, Einhandbedienung, Alterssichtigkeit, reduzierte Bewegung und Stress; dann werden Bildschirme und Design-Entwürfe nach WCAG 2.2 geprüft (Kontrast, Zielgröße, Schriftgröße, Umbruch, Zielwörter auf dem ersten Bildschirm, Bedienelemente, die bei erzwungenen Farben verschwinden, Tastaturfokus, externe Anfragen, Ladezeit), nach Geräteklasse |
 | Berichten | Annahmentabelle zuerst; Schätzungen werden als Schätzungen gekennzeichnet |
 
 ## Grundsätze
@@ -54,6 +56,9 @@ Für das eigene Produkt:
 | `references/honesty.md` | Sechs Ehrlichkeitsstile und ihre Bedeutung für das Produktdesign |
 | `references/online.md` | Selbstdarstellung im Netz, Generation, Kultur und Sprache |
 | `references/domains.md` | Ausgangspunkte nach Produkttyp (Fragebögen, Informationsseiten, Registrierung und Einstieg, Shops, soziale Netzwerke, Spiele, Lernen, öffentliche Beratungsangebote) |
+| `references/profile.md` | Schritt 0: das Produktprofil |
+| `references/devices.md` | Geräte, Ausrichtung, Eingabe, Systemeinstellungen, Browser (auch In-App), Netze, verwaltete Geräte (IT-Governance) |
+| `references/misuse.md` | Missbrauchs-Personas und die eigenen Dark Patterns des Produkts |
 | `references/ui.md` | UI-Ebene: Sehen, Berühren, Aufmerksamkeit, Lesen, Vertrauen; Schwellenwerte und Quellen |
 | `references/assumptions.md` | Verhaltensannahmen und Quellen |
 | `references/pitfalls.md` | Typische Fallen (Sprache des Headless-Browsers, Format gespeicherter Werte, Verschiebung der Zufallszahlen u. a.) |

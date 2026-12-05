@@ -1,6 +1,32 @@
 {
  "seed": "community",
  "note": "Social network or community. Generation sets context only (references/online.md). Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "profile": {
+  "type": "community",
+  "purpose": "Let people share and talk safely",
+  "not_for": [],
+  "minors": "with_guardian",
+  "devices": {
+   "phone": 0.85,
+   "tablet": 0.07,
+   "laptop": 0.05,
+   "desktop": 0.03
+  },
+  "managed": 0.02,
+  "sensitive": true,
+  "interacts": true,
+  "stakes": "high",
+  "for": [
+   "curator",
+   "harasser",
+   "lurker",
+   "newcomer",
+   "socialiser",
+   "target"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
+ },
  "sources": {
   "A01": "Example roles and shares: assumption"
  },

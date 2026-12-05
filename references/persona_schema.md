@@ -50,6 +50,14 @@ The generator samples the middle of the distribution. Always add these by hand w
 - third parties (professionals, relatives) who use the product on behalf of someone
 - readers of another language, with and without auto-translation
 - low vision, screen-reader or one-hand phone users (inclusive design; Marshall et al. 2015)
+- device and setting extremes: smallest phone, phone held sideways, tablet in split view, laptop at 150% scaling, large text, dark mode, forced colours, in-app browser from social media, slow network (`devices.md`)
+- managed environment: blocked external resources, category web filter, storage cleared on exit; and the IT or procurement reviewer who decides whether the product may be used (`devices.md`)
+- shared device and observer: someone else uses the device or can see the screen or history
+- interrupted and returning user: leaves halfway, comes back on another device or days later
+- assistive technology: screen reader, keyboard only, switch or voice control; low working memory or dyslexia (plain language, short steps)
+- operator, moderator or administrator, when the product has a back office
+- negative personas (`profile.md`): people the product is not for; check only that they are not harmed if they arrive by mistake
+- misuse personas and their targets (`misuse.md`): controlling partner, weaponiser of results, gamer of results, harasser, impersonator, fraudster, scraper, age-gate bypasser, prompt injector, brigade
 - by product type: see `domains.md` (for example harassers and their targets in communities, people buying for someone else in shops, helpers acting for someone in public services)
 
 ## Expectations

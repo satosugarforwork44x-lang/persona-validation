@@ -1,6 +1,29 @@
 {
  "seed": "content",
  "note": "Information or content site. Visitors only. Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "profile": {
+  "type": "content",
+  "purpose": "Let a visitor find a piece of information quickly",
+  "not_for": [],
+  "minors": true,
+  "devices": {
+   "phone": 0.7,
+   "tablet": 0.1,
+   "laptop": 0.12,
+   "desktop": 0.08
+  },
+  "managed": 0.1,
+  "sensitive": false,
+  "interacts": false,
+  "stakes": "low",
+  "for": [
+   "browser",
+   "searcher",
+   "second_language"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
+ },
  "sources": {
   "A01": "Example roles and shares: assumption"
  },

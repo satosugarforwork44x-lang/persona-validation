@@ -1,6 +1,31 @@
 {
  "seed": "onboarding",
  "note": "Signup, onboarding or tool. Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "profile": {
+  "type": "onboarding",
+  "purpose": "Let a new user set up and reach first value",
+  "not_for": [],
+  "minors": false,
+  "devices": {
+   "phone": 0.6,
+   "tablet": 0.1,
+   "laptop": 0.2,
+   "desktop": 0.1
+  },
+  "managed": 0.15,
+  "sensitive": false,
+  "interacts": false,
+  "stakes": "medium",
+  "for": [
+   "evaluator",
+   "invited",
+   "new_user",
+   "returning",
+   "skipper"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
+ },
  "sources": {
   "A01": "Example roles and shares: assumption"
  },

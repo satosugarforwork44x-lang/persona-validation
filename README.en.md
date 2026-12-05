@@ -8,11 +8,13 @@ A skill for building many realistic, source-grounded personas and using them to 
 
 | Step | Contents |
 |---|---|
+| Profile the product first | Who it is for and not for (so personas who would never use it are not applied), minors, managed devices, sensitive use, interaction between users, device shares |
 | Build personas | Role and goal, personality (Big Five as continuous values), honesty (six styles), online self-presentation, generation, culture and language, device, patience, reading speed |
 | Write expectations first | What each person must get, what must not appear, and whether the product can detect their bias |
 | Run them through the real product | Playwright answers as each persona and checks the expectations (phone and desktop widths) |
 | Estimate journeys | Time on page, drop-out and goal reach, by Monte Carlo with sourced assumptions |
-| Check screens (UI) | Give personas colour vision, one-handed use, presbyopia and zoom, reduced motion and stress, then check screens and design mock-ups against WCAG 2.2 thresholds (contrast, target size, text size, reflow, goal words on the first screen) |
+| Check misuse | People who would use the product against someone (controlling partner, weaponiser of results, harasser, impersonator and more), their targets, and the product's own dark patterns |
+| Check screens (UI) | Give personas a device (from 320 px phones to tablets, laptops and desktops, portrait and landscape), font scale, dark mode, forced colours, in-app browser, network, managed device, colour vision, one-handed use, presbyopia, reduced motion and stress, then check screens and design mock-ups against WCAG 2.2 thresholds (contrast, target size, text size, reflow, goal words on the first screen, controls that vanish in forced colours, keyboard focus, external requests, load time), by device class |
 | Report | Assumptions table first; estimates are labelled as estimates |
 
 ## Principles
@@ -54,6 +56,9 @@ For your own product:
 | `references/honesty.md` | Six honesty styles and what they mean for product design |
 | `references/online.md` | Online self-presentation, generation, culture and language |
 | `references/domains.md` | Starting points by product type (questionnaires, content sites, signup and onboarding, shops, social networks, games, learning, public help services) |
+| `references/profile.md` | Step 0: the product profile |
+| `references/devices.md` | Devices, orientation, input, OS settings, browsers (including in-app), networks, managed devices (IT governance) |
+| `references/misuse.md` | Misuse personas and the product's own dark patterns |
 | `references/ui.md` | UI layer: seeing, touching, attending, reading, trusting; thresholds and sources |
 | `references/assumptions.md` | Behaviour assumptions and sources |
 | `references/pitfalls.md` | Common traps (headless browser locale, stored value formats, random-seed drift and more) |

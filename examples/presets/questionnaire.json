@@ -1,6 +1,33 @@
 {
  "seed": "questionnaire",
  "note": "Self-check or questionnaire. Honesty mix matters most; add edge personas by hand (references/honesty.md). Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "profile": {
+  "type": "questionnaire",
+  "purpose": "Let a person find out something about their situation from their own answers, and where to get help",
+  "not_for": [
+   "people who want a diagnosis or legal decision"
+  ],
+  "minors": "with_guardian",
+  "devices": {
+   "phone": 0.75,
+   "tablet": 0.1,
+   "laptop": 0.1,
+   "desktop": 0.05
+  },
+  "managed": 0.05,
+  "sensitive": true,
+  "interacts": false,
+  "stakes": "high",
+  "for": [
+   "affected",
+   "curious",
+   "other_side",
+   "pro",
+   "third_party"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
+ },
  "sources": {
   "A01": "Example roles and shares: assumption"
  },

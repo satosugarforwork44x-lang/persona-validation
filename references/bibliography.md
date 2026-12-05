@@ -51,6 +51,14 @@ PDFs are not included in this repository (copyright). Each entry says how it is 
 - Peytchev, A. (2009). Survey breakoff. *Public Opinion Quarterly*.
 - 小林・川嶋 (2018). Japanese silent reading speed of university students (n=200).
 
+## Profile and misuse
+
+- Cooper, A., Reimann, R., & Cronin, D. (2007). *About Face 3*. Wiley. — negative personas (people the product is not for).
+- Sindre, G., & Opdahl, A. L. (2005). Eliciting security requirements with misuse cases. *Requirements Engineering*, 10(1), 34–44.
+- Freed, D., Palmer, J., Minchala, D., Levy, K., Ristenpart, T., & Dell, N. (2018). "A Stalker's Paradise": How intimate partner abusers exploit technology. *CHI 2018*. — qualitative study, n=89.
+- Gray, C. M., Kou, Y., Battles, B., Hoggatt, J., & Toombs, A. L. (2018). The dark (patterns) side of UX design. *CHI 2018*, paper 534.
+- Nielsen, J. (1993). *Usability Engineering*, ch. 5 (response time limits: about 10 s to keep attention).
+
 ## UI layer
 
 - W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. Success criteria 1.1.1, 1.4.3, 1.4.4, 1.4.10, 2.3.3, 2.5.5, 2.5.8, 4.1.2.

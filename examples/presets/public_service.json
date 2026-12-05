@@ -1,6 +1,29 @@
 {
  "seed": "public_service",
  "note": "Public service or help line. Visitors only; help must be reachable with little reading. Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "profile": {
+  "type": "public_service",
+  "purpose": "Let a person reach help with little reading",
+  "not_for": [],
+  "minors": true,
+  "devices": {
+   "phone": 0.8,
+   "tablet": 0.05,
+   "laptop": 0.1,
+   "desktop": 0.05
+  },
+  "managed": 0.1,
+  "sensitive": true,
+  "interacts": false,
+  "stakes": "high",
+  "for": [
+   "helper",
+   "in_need",
+   "other_language"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
+ },
  "sources": {
   "A01": "Example roles and shares: assumption"
  },

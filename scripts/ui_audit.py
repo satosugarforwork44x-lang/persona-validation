@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Check screens under each persona's UI conditions (references/ui.md).
 
-Renders every screen once per (width, reduced-motion) condition with Playwright, measures
-contrast (also under protan/deutan simulation), target size, text size, reflow, first-screen
-goal words, thumb reach, running motion and missing names, then maps the findings onto
-personas. Works on any persona file: personas without a `ui` block get one, seeded by id.
+Renders every screen once per condition (viewport after font scaling, reduced motion, forced
+colours, colour scheme) with Playwright, measures contrast (also under protan/deutan simulation),
+target size, text size, reflow, first-screen goal words, thumb reach, motion, missing names,
+controls that vanish in forced colours, keyboard focus, external hosts and page weight, then
+maps the findings onto personas by device class and role. Works on any persona file: missing
+UI fields are filled per id (references/ui.md, devices.md).
 
   python3 ui_audit.py personas.json [more.json ...] --config ui.json -o UI.md
 """
@@ -20,10 +22,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_personas import make_ui  # noqa: E402
+from make_personas import HANDHELD, make_ui  # noqa: E402
 
-HEIGHT = {"mobile": 844, "desktop": 800}
-WIDTH = {"mobile": 390, "desktop": 1280}
 # Machado, Oliveira & Fernandes (2009), severity 1.0, applied to linear RGB.
 CVD = {
     "protan": [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
@@ -65,7 +65,10 @@ COLLECT = r"""(TARGETS) => {
     const named = !!(label || imgAlt || (lb && document.getElementById(lb)) || (el.id && document.querySelector(`label[for="${el.id}"]`)) || el.closest('label'));
     const p = el.parentElement, inline = el.tagName === 'A' && getComputedStyle(el).display === 'inline' && p &&
       (p.innerText || '').trim().length > (el.innerText || '').trim().length + 10;
+    const ts = getComputedStyle(el), bw = ['Top','Right','Bottom','Left'].reduce((a, k) => a + (parseFloat(ts['border' + k + 'Width']) || 0), 0);
+    const tb = rgba(ts.backgroundColor);
     targets.push({t: (label || imgAlt).slice(0, 30), tag: el.tagName.toLowerCase(), named, inline,
+      border: bw, filled: !!(tb && tb[3] > 0), underlined: /underline/.test(ts.textDecorationLine || ''),
       x: r.left, y: r.top + scrollY, w: r.width, h: r.height}); }
   const imgs = [...document.querySelectorAll('img')].filter(i => !i.hasAttribute('alt') && visible(i)).map(i => (i.getAttribute('src') || '').slice(-40));
   const sw = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
@@ -121,70 +124,123 @@ def large(t: dict) -> bool:
 
 
 # ---------- personas ----------
-def load_personas(paths: list[Path], seed: str, roles_ui: dict, role_lang: dict | None = None) -> list[dict]:
-    out = []
+NET = {"wifi": (30e6, 0.02), "4g": (9e6, 0.17), "slow": (0.4e6, 0.4)}  # bit/s, round trip s: assumptions (devices.md)
+SLOW_S = 10  # Nielsen 1993: about 10 s is the limit for keeping attention on a task
+
+
+def load_personas(paths: list[Path], seed: str, roles_ui: dict, role_lang: dict | None = None) -> tuple[list[dict], list]:
+    out, profiles = [], []
     for path in paths:
         d = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(d, dict) and d.get("profile"):
+            profiles.append(d["profile"])
         items = d if isinstance(d, list) else [x for k in ("deep", "visitors", "personas") for x in d.get(k, [])]
         for p in items:
             ctx = p.get("context", {})
             role = p.get("role") or p.get("who") or "unknown"
             mobile = ctx.get("device") == "mobile" if ctx else bool(p.get("mobile", True))
             share = ctx.get("read_share", p.get("readFrac", 0.3))
-            ui = (p.get("extra") or {}).get("ui") or p.get("ui")
-            if not ui:
-                rng = random.Random(f"{seed}:ui:{p['id']}")
-                ui = make_ui(rng, mobile, share, roles_ui.get(role), p.get("traits"))
+            have = (p.get("extra") or {}).get("ui") or p.get("ui") or {}
+            rng = random.Random(f"{seed}:ui:{p['id']}")
+            ui = {**make_ui(rng, mobile, share, roles_ui.get(role), p.get("traits")), **have}
+            if "viewport" not in have and "text_zoom" in have:
+                ui["font_scale"] = have["text_zoom"]
             out.append({"id": p["id"], "role": role, "mobile": mobile, "goal": p.get("goal"),
                         "lang": ctx.get("lang") or p.get("lang") or (role_lang or {}).get(role), "ui": ui, "src": path.name})
-    return out
+    return out, profiles
 
 
-def condition(p: dict, fixed: int | None) -> tuple[int, bool]:
-    if fixed:
-        return fixed, p["ui"]["reduced_motion"]
-    w = WIDTH["mobile" if p["mobile"] else "desktop"]
-    return int(w / p["ui"]["text_zoom"]), p["ui"]["reduced_motion"]
+def applies(sc: dict, p: dict) -> bool:
+    if sc.get("lang") and p["lang"] and p["lang"] != sc["lang"]:
+        return False
+    if sc.get("fixed"):  # a fixed-width board stands for the device classes it was drawn for
+        return p["ui"]["device_class"] in sc.get("applies_to", ["phone_small", "phone", "phone_large", "foldable_cover"])
+    return True
+
+
+def condition(p: dict, sc: dict) -> tuple:
+    u = p["ui"]
+    w, h = u["viewport"]
+    fs = u.get("font_scale", 1.0)
+    if sc.get("fixed"):
+        w = sc["fixed"]
+    else:
+        w = int(w / fs)
+    return w, int(h / fs), u["reduced_motion"], u["forced_colors"], u["color_scheme"] == "dark"
 
 
 # ---------- rendering ----------
-def render(screens: list[dict], conds: set, cfg: dict) -> dict:
+def render(screens: list[dict], conds: dict, cfg: dict) -> tuple[dict, dict]:
     from playwright.sync_api import sync_playwright
-    res = {}
+    res, extra = {}, {}
+
     def load_css(p):
         if not p:
             return ""
         p = Path(p)
         return re.sub(r"url\(['\"]?(?!data:|file:|https?:)([^'\")]+)['\"]?\)",
                       lambda m: f"url('{(p.parent / m.group(1)).resolve().as_uri()}')", p.read_text(encoding="utf-8"))
+
+    def open_page(br, sc, w, h, rm=False, fc=False, dark=False, log=None):
+        ctx = br.new_context(viewport={"width": w, "height": h}, locale=sc.get("locale", "ja-JP"),
+                             reduced_motion="reduce" if rm else "no-preference",
+                             forced_colors="active" if fc else "none", color_scheme="dark" if dark else "light")
+
+        def route(r):
+            u = r.request.url
+            if log is not None:
+                log.append(u)
+            if u.startswith("http") and cfg.get("block_external", True):
+                r.abort()
+            else:
+                r.continue_()
+        ctx.route("**/*", route)
+        if sc.get("storage"):
+            ctx.add_init_script("Object.entries(" + json.dumps(sc["storage"]) +
+                                ").forEach(([k,v])=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}})")
+        page = ctx.new_page()
+        page.goto(sc["url"])
+        css = load_css(sc.get("inject_css", cfg.get("inject_css")))
+        if css:
+            page.add_style_tag(content=css)
+        page.evaluate("document.fonts ? document.fonts.ready.then(()=>1) : 1")
+        page.wait_for_timeout(sc.get("wait_ms", 400))
+        return ctx, page
+
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         for sc in screens:
-            url = sc["url"]
-            for w, rm in sorted(conds[sc["name"]]):
-                h = HEIGHT["mobile" if w < 800 else "desktop"]
-                ctx = br.new_context(viewport={"width": w, "height": h}, locale=sc.get("locale", "ja-JP"),
-                                     reduced_motion="reduce" if rm else "no-preference")
-                if cfg.get("block_external", True):
-                    ctx.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
-                if sc.get("storage"):
-                    ctx.add_init_script("Object.entries(" + json.dumps(sc["storage"]) +
-                                        ").forEach(([k,v])=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}})")
-                page = ctx.new_page()
-                page.goto(url)
-                css = load_css(sc.get("inject_css", cfg.get("inject_css")))
-                if css:
-                    page.add_style_tag(content=css)
-                page.evaluate("document.fonts ? document.fonts.ready.then(()=>1) : 1")
-                page.wait_for_timeout(sc.get("wait_ms", 400))
-                res[(sc["name"], w, rm)] = page.evaluate(COLLECT, TARGETS)
+            for c in sorted(conds[sc["name"]]):
+                ctx, page = open_page(br, sc, *c)
+                res[(sc["name"], *c)] = page.evaluate(COLLECT, TARGETS)
                 ctx.close()
+            # once per screen: requests, weight, keyboard focus (laptop size)
+            log: list[str] = []
+            ctx, page = open_page(br, sc, sc.get("fixed") or 1366, 638, log=log)
+            local = 0
+            for u in set(log):
+                if u.startswith("file:"):
+                    pth = Path(re.sub(r"[#?].*$", "", u[7:]))
+                    local += pth.stat().st_size if pth.exists() else 0
+            hosts = sorted({re.sub(r"^https?://([^/]+).*$", r"\1", u) for u in log if u.startswith("http")})
+            focus = []
+            for i in range(cfg.get("tab_steps", 20)):
+                page.keyboard.press("Tab")
+                focus.append(page.evaluate("""() => { const e = document.activeElement; if (!e || e === document.body) return null;
+                  e.setAttribute('data-ua-f', '1'); const s = getComputedStyle(e);
+                  return {t: (e.getAttribute('aria-label') || e.innerText || e.tagName).trim().slice(0, 30),
+                          o: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0, b: s.boxShadow !== 'none',
+                          bg: s.backgroundColor, bc: s.borderColor, td: s.textDecorationLine}; }"""))
+            seen = [f for f in focus if f]
+            extra[sc["name"]] = {"bytes": local, "requests": len(set(log)), "hosts": hosts,
+                                 "focus_seen": len(seen), "focus_invisible": [f["t"] for f in seen if not (f["o"] or f["b"])]}
+            ctx.close()
         br.close()
-    return res
+    return res, extra
 
 
 # ---------- checks ----------
-def analyse(m: dict, fixed: bool) -> dict:
+def analyse(m: dict, fixed: bool, forced: bool) -> dict:
     vh = m["vh"]
     con = {"none": [], "protan": [], "deutan": []}
     for t in m["texts"]:
@@ -193,33 +249,38 @@ def analyse(m: dict, fixed: bool) -> dict:
             r = text_ratio(t, c)
             if r is not None and r < need:
                 con[c].append((round(r, 2), need, t["t"], t["size"]))
-    unknown_bg = sum(1 for t in m["texts"] if t["img"])
-    tg = [t for t in m["targets"]]
+    tg = m["targets"]
     small24, small44 = [], []
     for t in tg:
         if t["inline"]:
             continue
         if min(t["w"], t["h"]) < 24:
             cx, cy = t["x"] + t["w"] / 2, t["y"] + t["h"] / 2
-            spaced = all(math.hypot(cx - (o["x"] + o["w"] / 2), cy - (o["y"] + o["h"] / 2)) >= 24 for o in tg if o is not t)
-            if not spaced:
+            if not all(math.hypot(cx - (o["x"] + o["w"] / 2), cy - (o["y"] + o["h"] / 2)) >= 24 for o in tg if o is not t):
                 small24.append((t["t"] or t["tag"], round(t["w"]), round(t["h"])))
         if min(t["w"], t["h"]) < 44:
             small44.append((t["t"] or t["tag"], round(t["w"]), round(t["h"])))
     sizes = [t["size"] for t in m["texts"]]
-    first = " ".join(t["t"] for t in m["texts"] if t["y"] < vh) + " " + \
-            " ".join(t["t"] for t in m["targets"] if t["y"] < vh)
+    first = " ".join(t["t"] for t in m["texts"] if t["y"] < vh) + " " + " ".join(t["t"] for t in tg if t["y"] < vh)
     hard = [(t["t"] or t["tag"]) for t in tg if t["y"] + t["h"] / 2 < 0.25 * vh and t["x"] + t["w"] / 2 < 0.5 * m["vw"]]
+    # In forced colours, backgrounds are replaced: a button drawn only by its fill turns into plain text.
+    vanish = [t["t"] or t["tag"] for t in tg if forced and t["tag"] in ("button", "summary") and t["border"] == 0 and not t["underlined"]]
     return {
-        "contrast": con, "unknown_bg": unknown_bg, "small24": small24, "small44": small44,
+        "contrast": con, "unknown_bg": sum(1 for t in m["texts"] if t["img"]), "small24": small24, "small44": small44,
         "min_size": min(sizes) if sizes else None, "lt12": [(t["t"], t["size"]) for t in m["texts"] if t["size"] < 12],
-        "lt16": sum(1 for s in sizes if s < 16), "n_text": len(sizes),
+        "lt16": sum(1 for x in sizes if x < 16), "n_text": len(sizes),
         "overflow": None if fixed else m["overflow"], "wide": m["wide"], "first": first.lower(), "hard": hard,
-        "anim": m["anim"], "animInf": m["animInf"], "unnamed": [t["tag"] for t in tg if not t["named"]], "noalt": m["imgs"],
+        "anim": m["anim"], "unnamed": [t["tag"] for t in tg if not t["named"]], "noalt": m["imgs"],
+        "vanish": vanish, "vw": m["vw"], "vh": vh,
     }
 
 
-def persona_issues(p: dict, a: dict, goals: dict) -> list[str]:
+def load_s(ex: dict, net: str) -> float:
+    bw, rtt = NET.get(net, NET["4g"])
+    return rtt * (2 + ex["requests"] / 6) + ex["bytes"] * 8 / bw
+
+
+def persona_issues(p: dict, a: dict, ex: dict, goals: dict) -> list[str]:
     u, out = p["ui"], []
     if a["contrast"]["none"]:
         out.append("contrast")
@@ -239,13 +300,29 @@ def persona_issues(p: dict, a: dict, goals: dict) -> list[str]:
         out.append("reflow")
     if u["reduced_motion"] and a["anim"]:
         out.append("motion")
+    if u["forced_colors"] and a["vanish"]:
+        out.append("forced_colors")
+    if u["input"] == "keyboard" and ex["focus_invisible"]:
+        out.append("focus_invisible")
+    if u.get("managed", {}).get("blocked_external") and ex["hosts"]:
+        out.append("external_blocked")
+    if load_s(ex, u.get("network", "4g")) > SLOW_S:
+        out.append("slow_load")
     g = goals.get(p["goal"]) if p["goal"] else None
     if g and not any(w.lower() in a["first"] for w in g.get("scent", [])):
         out.append("goal_not_first_screen")
     return out
 
 
-BLOCKING = {"contrast", "contrast_cvd", "target24", "reflow", "goal_not_first_screen", "motion"}
+HDR = ["contrast", "contrast_cvd", "target24", "target44_onehand", "thumb_reach", "text_lt12", "text_lt16_presby",
+       "reflow", "motion", "forced_colors", "focus_invisible", "external_blocked", "slow_load", "goal_not_first_screen"]
+BLOCKING = {"contrast", "contrast_cvd", "target24", "reflow", "goal_not_first_screen", "motion", "forced_colors",
+            "focus_invisible", "external_blocked", "slow_load"}
+CLASSES = ["phone_small", "phone", "phone_large", "foldable_cover", "tablet", "laptop", "desktop"]
+
+
+def pct(a: int, n: int) -> str:
+    return f"{100 * a / n:.0f}%" if n else "–"
 
 
 def main() -> None:
@@ -262,7 +339,7 @@ def main() -> None:
     goals = cfg.get("goals", {})
     if cfg.get("journey"):
         goals = {**{k: v for k, v in json.loads((base / cfg["journey"]).read_text(encoding="utf-8"))["goals"].items() if v}, **goals}
-    people = load_personas(a.personas, cfg.get("seed", "persona-validation"), cfg.get("roles_ui", {}), cfg.get("role_lang"))
+    people, profiles = load_personas(a.personas, cfg.get("seed", "persona-validation"), cfg.get("roles_ui", {}), cfg.get("role_lang"))
     screens = cfg["screens"]
     for sc in screens:
         if not sc["url"].startswith(("file:", "http")):
@@ -270,86 +347,116 @@ def main() -> None:
     conds = defaultdict(set)
     for sc in screens:
         for p in people:
-            if sc.get("lang") and p["lang"] and p["lang"] != sc["lang"]:
-                continue
-            conds[sc["name"]].add(condition(p, sc.get("fixed")))
-    raw = render(screens, conds, cfg)
-    an = {k: analyse(v, bool(next(s for s in screens if s["name"] == k[0]).get("fixed"))) for k, v in raw.items()}
+            if applies(sc, p):
+                conds[sc["name"]].add(condition(p, sc))
+    raw, extra = render(screens, conds, cfg)
+    fixed_of = {s["name"]: bool(s.get("fixed")) for s in screens}
+    an = {k: analyse(v, fixed_of[k[0]], k[4]) for k, v in raw.items()}
 
     L = ["# UI check by persona", "",
-         f"Personas: {len(people)} ({', '.join(sorted({p['src'] for p in people}))}). "
-         "Thresholds and sources: references/ui.md. Mechanical checks only; they find problems, they do not prove a design is good.", ""]
+         f"Personas: {len(people)} ({', '.join(sorted({p['src'] for p in people}))}). Thresholds and sources: references/ui.md, "
+         "devices.md. Mechanical checks only; they find problems, they do not prove a design is good. Rendered with Chromium only.", ""]
+    for prof in profiles:
+        L.append(f"Profile: {prof.get('type', '?')} — {prof.get('purpose', '')} (not for: {', '.join(prof.get('not_for', [])) or 'none'})")
     if cfg.get("notes"):
-        L += [f"- {n}" for n in cfg["notes"]] + [""]
-    L += ["## Screens (base condition)", "",
-          "| Screen | Contrast fails (min) | +protan | +deutan | Targets <24 | <44 | Smallest text | Text <12 | Text <16 | Reflow | Motion (RM) | Unnamed | No alt |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"- {n}" for n in cfg["notes"]]
+    mix = Counter(p["ui"]["device_class"] for p in people)
+    L += ["", "## Who was checked", "", "| Device class | Personas | Landscape | Font scale >1 | Dark | Forced colours | In-app browser | Managed device | Keyboard / screen reader |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for c in CLASSES:
+        g = [p["ui"] for p in people if p["ui"]["device_class"] == c]
+        if g:
+            L.append(f"| {c} | {len(g)} | {sum(u['orientation'] == 'landscape' for u in g)} | {sum(u['font_scale'] > 1 for u in g)} | "
+                     f"{sum(u['color_scheme'] == 'dark' for u in g)} | {sum(u['forced_colors'] for u in g)} | {sum(u['browser'] == 'in_app' for u in g)} | "
+                     f"{sum(u['managed']['on'] for u in g)} | {sum(u['input'] in ('keyboard', 'screen_reader') for u in g)} |")
+    L += ["", "## Screens", "",
+          "Base condition: the most common phone width, no flags. Reflow lists every width that scrolls sideways.", "",
+          "| Screen | Contrast fails (min) | +protan | +deutan | Targets <24 | <44 | Smallest text | Text <12 | Reflow | Forced colours: controls that vanish | Focus not visible | External hosts | Weight | Load on slow / 4G |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     out_json = {}
     for sc in screens:
         keys = sorted(k for k in an if k[0] == sc["name"])
         if not keys:
             continue
-        b = an[max(keys, key=lambda k: (k[1] == (sc.get("fixed") or 390), not k[2], k[1]))]
+        plain = [k for k in keys if not any(k[3:])] or keys
+        b = an[min(plain, key=lambda k: (abs(k[1] - (sc.get("fixed") or 390)), k[2] < 600))]
+        ex = extra[sc["name"]]
         mn = min((c[0] for c in b["contrast"]["none"]), default=None)
-        refl = "n/a (fixed board)" if sc.get("fixed") else ", ".join(f"{k[1]}px:{an[k]['overflow']}" for k in keys if an[k]["overflow"]) or "ok"
-        rm = [an[k]["anim"] for k in keys if k[2]]
+        refl = "n/a (fixed board)" if sc.get("fixed") else ", ".join(sorted({f"{k[1]}px" for k in keys if an[k]["overflow"]}, key=lambda x: int(x[:-2]))) or "ok"
+        van = max((len(an[k]["vanish"]) for k in keys if k[4]), default=None)
         L.append(f"| {sc['name']} | {len(b['contrast']['none'])}{f' ({mn})' if mn else ''} | "
                  f"{len(b['contrast']['protan']) - len(b['contrast']['none']):+d} | {len(b['contrast']['deutan']) - len(b['contrast']['none']):+d} | "
-                 f"{len(b['small24'])} | {len(b['small44'])} | {b['min_size']}px | {len(b['lt12'])} | {b['lt16']}/{b['n_text']} | {refl} | "
-                 f"{max(rm) if rm else '–'} | {len(b['unnamed'])} | {len(b['noalt'])} |")
-        out_json[sc["name"]] = {f"{k[1]}{'_rm' if k[2] else ''}": an[k] for k in keys}
+                 f"{len(b['small24'])} | {len(b['small44'])} | {b['min_size']}px | {len(b['lt12'])} | {refl} | "
+                 f"{'–' if van is None else van} | {len(ex['focus_invisible'])}/{ex['focus_seen']} | {len(ex['hosts'])} | "
+                 f"{ex['bytes'] / 1e6:.2f} MB | {load_s(ex, 'slow'):.0f} s / {load_s(ex, '4g'):.1f} s |")
+        out_json[sc["name"]] = {"extra": ex, **{"x".join(str(int(v)) for v in k[1:]): an[k] for k in keys}}
 
-    L += ["", "## Share of personas affected", "",
-          "Each persona is checked on the screens of its language under its own width, zoom, colour vision and motion setting.", ""]
-    hdr = ["contrast", "contrast_cvd", "target24", "target44_onehand", "thumb_reach", "text_lt12", "text_lt16_presby",
-           "reflow", "motion", "goal_not_first_screen"]
-    L += ["| Screen | n | " + " | ".join(hdr) + " | any blocking |", "|---|" + "---|" * (len(hdr) + 2)]
-    by_role = defaultdict(Counter)
+    results = defaultdict(list)  # screen -> [(persona, issues)]
     for sc in screens:
-        cnt, n, blk = Counter(), 0, 0
         for p in people:
-            if sc.get("lang") and p["lang"] and p["lang"] != sc["lang"]:
-                continue
-            w, rm = condition(p, sc.get("fixed"))
-            iss = persona_issues(p, an[(sc["name"], w, rm)], goals if sc.get("goal_check", True) else {})
-            n += 1
-            cnt.update(iss)
-            if BLOCKING & set(iss):
-                blk += 1
-                by_role[p["role"]][sc["name"]] += 1
-            by_role[p["role"]]["_n_" + sc["name"]] += 1
-        if n:
-            L.append(f"| {sc['name']} | {n} | " + " | ".join(f"{100 * cnt[h] / n:.0f}%" for h in hdr) + f" | **{100 * blk / n:.0f}%** |")
-    L += ["", "## Blocking issues by role", "", "| Role | " + " | ".join(s["name"] for s in screens) + " |",
-          "|---|" + "---|" * len(screens)]
-    for role in sorted(by_role):
-        c = by_role[role]
+            if applies(sc, p):
+                k = (sc["name"], *condition(p, sc))
+                results[sc["name"]].append((p, persona_issues(p, an[k], extra[sc["name"]], goals if sc.get("goal_check", True) else {})))
+
+    L += ["", "## Blocking issues by device class", "",
+          "Share of personas on each screen with at least one blocking issue (" + ", ".join(sorted(BLOCKING)) + ").", "",
+          "| Screen | " + " | ".join(c for c in CLASSES if mix[c]) + " |", "|---|" + "---|" * sum(1 for c in CLASSES if mix[c])]
+    for sc in screens:
+        r = results[sc["name"]]
+        if r:
+            L.append(f"| {sc['name']} | " + " | ".join(
+                pct(sum(1 for p, i in r if p['ui']['device_class'] == c and BLOCKING & set(i)), sum(1 for p, _ in r if p['ui']['device_class'] == c))
+                for c in CLASSES if mix[c]) + " |")
+    L += ["", "## Share of personas affected, by issue", "",
+          "| Screen | n | " + " | ".join(HDR) + " | any blocking |", "|---|" + "---|" * (len(HDR) + 2)]
+    for sc in screens:
+        r = results[sc["name"]]
+        if r:
+            cnt = Counter(x for _, i in r for x in i)
+            L.append(f"| {sc['name']} | {len(r)} | " + " | ".join(pct(cnt[h], len(r)) for h in HDR) +
+                     f" | **{pct(sum(1 for _, i in r if BLOCKING & set(i)), len(r))}** |")
+    roles = sorted({p["role"] for p in people})
+    L += ["", "## Blocking issues by role", "", "| Role | " + " | ".join(s["name"] for s in screens) + " |", "|---|" + "---|" * len(screens)]
+    for role in roles:
         L.append(f"| {role} | " + " | ".join(
-            f"{100 * c[s['name']] / c['_n_' + s['name']]:.0f}%" if c["_n_" + s["name"]] else "–" for s in screens) + " |")
+            pct(sum(1 for p, i in results[s['name']] if p['role'] == role and BLOCKING & set(i)),
+                sum(1 for p, _ in results[s['name']] if p['role'] == role)) for s in screens) + " |")
     L += ["", "## Details", ""]
     for sc in screens:
         keys = sorted(k for k in an if k[0] == sc["name"])
         if not keys:
             continue
-        b = an[keys[0]] if not sc.get("fixed") else an[keys[0]]
-        b = an[max(keys, key=lambda k: (k[1] == (sc.get("fixed") or 390), not k[2], k[1]))]
-        L.append(f"### {sc['name']}")
-        L.append("")
+        plain = [k for k in keys if not any(k[3:])] or keys
+        b = an[min(plain, key=lambda k: (abs(k[1] - (sc.get("fixed") or 390)), k[2] < 600))]
+        ex = extra[sc["name"]]
+        short = [k for k in keys if k[2] < 400 and not sc.get("fixed")]
+        L += [f"### {sc['name']}", ""]
         for title, rows in (("Lowest contrast", sorted(b["contrast"]["none"])[:8]),
                             ("Only under deutan simulation", [c for c in sorted(b["contrast"]["deutan"])
                                                               if (c[2], c[3]) not in {(x[2], x[3]) for x in b["contrast"]["none"]}][:5]),
                             ("Targets under 24 px without spacing", b["small24"][:8]),
                             ("Text under 12 px", b["lt12"][:8]),
                             ("Hard thumb zone (top-left), first screen", b["hard"][:6]),
-                            ("Unnamed controls", b["unnamed"][:6])):
+                            ("Unnamed controls", b["unnamed"][:6]),
+                            ("Vanish in forced colours", sorted({x for k in keys if k[4] for x in an[k]["vanish"]})[:6]),
+                            ("Focus not visible", ex["focus_invisible"][:6]),
+                            ("External hosts", ex["hosts"][:6]),
+                            ("Widths that scroll sideways (elements)", [f"{k[1]}px: {', '.join(an[k]['wide'][:3])}" for k in keys if an[k]["overflow"]][:4])):
             if rows:
                 L.append(f"- {title}: " + "; ".join(" ".join(str(x) for x in (r if isinstance(r, (list, tuple)) else [r])) for r in rows))
-        miss = [g for g, v in goals.items() if not any(w.lower() in b["first"] for w in v.get("scent", []))]
         if sc.get("goal_check", True) and goals:
-            L.append(f"- Goals with no word on the first screen: {', '.join(miss) or 'none'}")
+            miss = [g for g, v in goals.items() if not any(w.lower() in b["first"] for w in v.get("scent", []))]
+            L.append(f"- Goals with no word on the first screen ({b['vw']}×{b['vh']}): {', '.join(miss) or 'none'}")
+            if short:
+                k = min(short, key=lambda k: k[2])
+                miss2 = [g for g, v in goals.items() if not any(w.lower() in an[k]["first"] for w in v.get("scent", []))]
+                L.append(f"- Same on the shortest screen ({k[1]}×{k[2]}, e.g. a phone held sideways): {', '.join(miss2) or 'none'}")
         if b["unknown_bg"]:
             L.append(f"- Text over images (contrast not measured): {b['unknown_bg']}")
         L.append("")
+    L += ["## Not checked here", "",
+          "- Safari and Firefox rendering; real OS text scaling (approximated by a narrower viewport); screen-reader output.",
+          "- Category web filters, storage cleared on exit, shared devices and observers: write them as expectations (devices.md).", ""]
     a.out.write_text("\n".join(L) + "\n", encoding="utf-8")
     a.out.with_suffix(".json").write_text(json.dumps(out_json, ensure_ascii=False, indent=1, default=list), encoding="utf-8")
     print(f"{len(people)} personas, {len(raw)} renders -> {a.out}")

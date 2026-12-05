@@ -1,5 +1,7 @@
 # UI layer: seeing, touching, attending, reading, trusting
 
+Devices, settings, browsers, networks and managed environments are in `devices.md`.
+
 Use this layer to check screens and design mock-ups, not only flows. Each persona gets UI attributes; `scripts/ui_audit.py` renders the real page (or a mock-up) under each persona's conditions and measures what can be measured.
 
 ## Attributes

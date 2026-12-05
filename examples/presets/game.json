@@ -1,6 +1,33 @@
 {
  "seed": "game",
  "note": "Game. See references/domains.md for edge personas. Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "profile": {
+  "type": "game",
+  "purpose": "Let a player start, enjoy and come back, safely",
+  "not_for": [],
+  "minors": true,
+  "devices": {
+   "phone": 0.7,
+   "tablet": 0.2,
+   "laptop": 0.05,
+   "desktop": 0.05
+  },
+  "managed": 0.02,
+  "sensitive": false,
+  "interacts": true,
+  "stakes": "medium",
+  "for": [
+   "achiever",
+   "casual",
+   "curious",
+   "parent",
+   "returning",
+   "socialiser",
+   "support"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
+ },
  "sources": {
   "A01": "Example roles and shares: assumption"
  },

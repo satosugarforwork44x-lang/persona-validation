@@ -489,5 +489,31 @@
     }
    }
   ]
+ },
+ "profile": {
+  "type": "game",
+  "purpose": "Let a player start, enjoy and come back, safely",
+  "not_for": [],
+  "minors": true,
+  "devices": {
+   "phone": 0.7,
+   "tablet": 0.2,
+   "laptop": 0.05,
+   "desktop": 0.05
+  },
+  "managed": 0.02,
+  "sensitive": false,
+  "interacts": true,
+  "stakes": "medium",
+  "for": [
+   "casual",
+   "competitive",
+   "curious",
+   "parent",
+   "social",
+   "worried"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
  }
 }

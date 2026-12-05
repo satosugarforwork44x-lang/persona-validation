@@ -1,6 +1,32 @@
 {
  "seed": "learning",
  "note": "Learning or education (Chen & Caropreso 2004 for discussion styles). Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "profile": {
+  "type": "learning",
+  "purpose": "Let a learner understand and practise",
+  "not_for": [],
+  "minors": true,
+  "devices": {
+   "phone": 0.4,
+   "tablet": 0.25,
+   "laptop": 0.3,
+   "desktop": 0.05
+  },
+  "managed": 0.4,
+  "sensitive": false,
+  "interacts": true,
+  "stakes": "medium",
+  "for": [
+   "crammer",
+   "prospective",
+   "quiet",
+   "second_language",
+   "steady",
+   "teacher"
+  ],
+  "arrives_by_mistake": [],
+  "note": "Example profile: replace with your own (references/profile.md). Device shares are assumptions unless you have analytics."
+ },
  "sources": {
   "A01": "Example roles and shares: assumption"
  },
