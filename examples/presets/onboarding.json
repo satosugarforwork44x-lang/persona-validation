@@ -1,0 +1,156 @@
+{
+ "seed": "onboarding",
+ "note": "Signup, onboarding or tool. Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "sources": {
+  "A01": "Example roles and shares: assumption"
+ },
+ "layers": [
+  "vitality"
+ ],
+ "reading": {
+  "ja": {
+   "unit": "chars",
+   "min": 300,
+   "mode": 653,
+   "max": 1200
+  },
+  "en": {
+   "unit": "words",
+   "min": 150,
+   "mode": 238,
+   "max": 400
+  }
+ },
+ "deep": {
+  "count": 200,
+  "roles": [
+   {
+    "role": "new_user",
+    "title": "First time, follows instructions",
+    "weight": 0.5,
+    "offsets": {
+     "C": 0.3
+    },
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   },
+   {
+    "role": "skipper",
+    "title": "Skips instructions, learns by doing",
+    "weight": 0.3,
+    "offsets": {
+     "C": -0.4,
+     "O": 0.3
+    },
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   },
+   {
+    "role": "returning",
+    "title": "Stopped halfway last time",
+    "weight": 0.2,
+    "offsets": {},
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   }
+  ]
+ },
+ "visitors": {
+  "count": 150,
+  "roles": [
+   {
+    "role": "evaluator",
+    "title": "Comparing tools before signing up",
+    "weight": 0.6,
+    "goals": {
+     "pricing": 0.5,
+     "features": 0.5
+    },
+    "context": {
+     "mobile": 0.4,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      60,
+      400
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "general"
+    }
+   },
+   {
+    "role": "invited",
+    "title": "Invited by a colleague",
+    "weight": 0.4,
+    "goals": {
+     "signup": 1.0
+    },
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "link": 1.0
+     },
+     "stake": "general"
+    }
+   }
+  ]
+ }
+}

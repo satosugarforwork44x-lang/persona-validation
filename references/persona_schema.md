@@ -7,18 +7,18 @@ A persona is a test fixture: an archetype built from data, with expectations wri
 | Field | Meaning | Example |
 |---|---|---|
 | `id` | Stable id | `P017` |
-| `role` | Role from the spec | `new_player`, `resident_parent`, `teacher` |
-| `title` | One line a human can picture | "Returns after two years, plays on the train" |
-| `background` | Typical situation, with source ids | "Lapsed player; the survey shows 30% return within a year [S04]" |
+| `role` | Role from the spec | `first_time_user`, `returning_customer`, `teacher`, `new_player` |
+| `title` | One line a human can picture | "Fills in forms on the phone during a lunch break" |
+| `background` | Typical situation, with source ids | "Applies for a benefit for a parent; one in five applicants apply for someone else [S04]" (example) |
 | `sources` | Source ids used | `["S04", "S11"]` |
 | `traits` | Big Five as z-scores, plus optional layers (see `personality.md`) | `{"O": 0.4, "C": -1.1, "E": 0.2, "A": 0.0, "N": 1.3}` |
 | `honesty` | One of six response styles (see `honesty.md`) | `self_deceived` |
 | `online` | Self-presentation layer (see `online.md`) | `{"ideal_self": 0.8, "multiple_selves": 0.3, "belonging_need": 0.6}` |
 | `generation` | Birth-cohort band, used as context only | `1995-2010` |
 | `context` | Device, language, auto-translation, patience, reading speed, reading share, entry | `{"device": "mobile", "lang": "en", "translate": false}` |
-| `truth` | What is actually the case | "Quits when a level takes more than 3 tries" |
+| `truth` | What is actually the case | "Gives up when a form asks for a document they do not have" |
 | `answers` | What they will answer or do in the product | product-specific |
-| `expect` | What must and must not happen | `{"must": ["hint after 2 fails"], "must_not": ["paywall before level 3"]}` |
+| `expect` | What must and must not happen | `{"must": ["list of required documents before step 1"], "must_not": ["error with no way back"]}` |
 | `detectable` | Whether the product could notice the gap between `truth` and `answers` | `false` for a consistent liar |
 
 Keep `truth` and `answers` separate. That is what makes it possible to test whether the product notices bias, lying and self-deception.
@@ -49,7 +49,7 @@ The generator samples the middle of the distribution. Always add these by hand w
 - third parties (professionals, relatives) who use the product on behalf of someone
 - readers of another language, with and without auto-translation
 - low vision, screen-reader or one-hand phone users (inclusive design; Marshall et al. 2015)
-- for games and communities: griefers and manipulators (Dark Triad), thrill seekers, lurkers, returning players
+- by product type: see `domains.md` (for example harassers and their targets in communities, people buying for someone else in shops, helpers acting for someone in public services)
 
 ## Expectations
 

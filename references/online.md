@@ -32,17 +32,6 @@ Use generation to set **context** (device, channels, expectations of speed and t
 - Add readers of another language: some read only that language, some use the browser's auto-translation (slower and shallower reading is an **assumption**), some read the product's language a little.
 - Headless browsers default to `en-US`. If the product picks its language from the browser, set the locale explicitly in tests (see `pitfalls.md`).
 
-## Games and communities: typical persona set
+## Persona sets by product type
 
-Build from the layers above, each with a source or an assumption:
-
-| Persona | Layers |
-|---|---|
-| Thrill seeker | high sensation seeking; risky choices |
-| Socialiser | high E and A; belonging motive; chat-heavy |
-| Lurker | low E; reads, rarely posts |
-| Curator | high `ideal_self`; profile and screenshots |
-| Griefer or manipulator | Dark Triad high; tests moderation and reporting |
-| Returning player | low patience for re-learning; needs a short path back |
-| Tired evening player | low vitality; short sessions |
-| Younger player | age-appropriate limits; no purchase pressure |
+See `domains.md` for starter sets (questionnaires, content sites, onboarding, shops, communities, games, learning, public services).

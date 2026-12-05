@@ -21,9 +21,9 @@ Track these as a task list.
 
 1. **Fix the goal.** Write, in one sentence each, what the product must let a user find out or do. These become the expectations. Ask the user if unclear; do not invent goals.
 2. **Collect sources for the population.** Who uses it (roles and rough shares), what situations they are in, and typical numbers. Prefer official statistics, peer-reviewed studies and the user's own research. Record each source with sample size (n). Anything without a source is an assumption and is labelled as one.
-3. **Write the spec** (`spec.json`, see `references/persona_schema.md`): roles, weights, trait ranges, honesty mix, online layer, generation, devices, languages, and the expectations per role. Start from `examples/spec.example.json`.
+3. **Write the spec** (`spec.json`, see `references/persona_schema.md`): roles, weights, trait ranges, honesty mix, online layer, generation, devices, languages, and the expectations per role. Start from the closest preset in `examples/presets/` (questionnaire, content, onboarding, shop, community, game, learning, public_service; see `references/domains.md`).
 4. **Generate people.** `python3 scripts/make_personas.py spec.json -o personas.json` (deterministic seed). Two populations:
-   - **deep users**, who go through the main flow (quiz, game session, signup);
+   - **deep users**, who go through the main flow (questionnaire, signup, checkout, game session, lesson);
    - **visitors**, who glance and leave (patience, reading share and entry point matter most).
    Then hand-write 10–30 **edge personas** the generator will not produce: liars, the self-deceived, people in danger, minors, third parties (professionals, family), people who only read another language, people using auto-translation, assistive-technology users.
 5. **Write expectations first** for every persona: what must appear, what must not appear, and whether the product can detect their bias (`detectable: false` is allowed and must be reported).
@@ -44,10 +44,11 @@ Track these as a task list.
 | Online self | Self-presentation, belonging, ideal and multiple selves, behaviour versus self-report | `online.md` |
 | Generation and culture | Cohort context as ranges, never stereotypes; bicultural identity; language and auto-translation | `online.md` |
 | Context | Device, patience, reading speed and share, entry point | `assumptions.md` |
+| Product type | Which layers and edge personas matter for questionnaires, content, onboarding, shops, communities, games, learning, public services | `domains.md` |
 
 ## Rules
 
-- **Never base a persona on an identifiable real person** (the user, their family, colleagues, players). Use archetypes compiled from data (Blomkvist 2002). If the user offers their own story, turn it into a general pattern with no names, places or dates.
+- **Never base a persona on an identifiable real person** (the user, their family, colleagues, customers or players). Use archetypes compiled from data (Blomkvist 2002). If the user offers their own story, turn it into a general pattern with no names, places or dates.
 - Do not use MBTI-style types; use continuous dimensions (McCrae & Costa 1989).
 - Treat generation labels as context with wide spread. Do not write "Gen Z users are X".
 - Every behaviour multiplier derived from personality is an assumption unless a source gives the size. Keep them small and visible in the spec.
@@ -60,5 +61,6 @@ Track these as a task list.
 - `scripts/measure_pages.py` — measure routes with Playwright: characters, blocks, links, what is visible on the first screen.
 - `scripts/journey_sim.py` — Monte Carlo of visitors over measured pages; writes a Markdown report with the assumptions table.
 - `scripts/run_personas.py` — drive the real product with an adapter and check expectations.
-- `examples/` — a small demo quiz, its spec, adapter and expected output, used to self-test the scripts.
-- `references/` — schema, personality, honesty, online and generation, assumptions with sources, pitfalls, bibliography.
+- `examples/presets/` — starter specs for eight product types.
+- `examples/` — a small bilingual demo (a game check page, chosen only because it is short), its spec, adapter and edge personas, used to self-test the scripts.
+- `references/` — schema, personality, honesty, online and generation, product types, assumptions with sources, pitfalls, bibliography.

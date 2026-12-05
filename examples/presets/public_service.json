@@ -1,0 +1,116 @@
+{
+ "seed": "public_service",
+ "note": "Public service or help line. Visitors only; help must be reachable with little reading. Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "sources": {
+  "A01": "Example roles and shares: assumption"
+ },
+ "layers": [],
+ "reading": {
+  "ja": {
+   "unit": "chars",
+   "min": 300,
+   "mode": 653,
+   "max": 1200
+  },
+  "en": {
+   "unit": "words",
+   "min": 150,
+   "mode": 238,
+   "max": 400
+  }
+ },
+ "visitors": {
+  "count": 150,
+  "roles": [
+   {
+    "role": "in_need",
+    "title": "Needs help now",
+    "weight": 0.5,
+    "goals": {
+     "help": 1.0
+    },
+    "context": {
+     "mobile": 0.85,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      120
+     ],
+     "read_share": [
+      0.15,
+      0.3
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "stake"
+    }
+   },
+   {
+    "role": "helper",
+    "title": "Looking for someone else",
+    "weight": 0.3,
+    "goals": {
+     "help": 0.6,
+     "eligibility": 0.4
+    },
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "stake"
+    }
+   },
+   {
+    "role": "other_language",
+    "title": "Reads another language",
+    "weight": 0.2,
+    "goals": {
+     "help": 1.0
+    },
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 0.5,
+      "de": 0.5
+     },
+     "translate": 0.5,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "stake"
+    }
+   }
+  ]
+ }
+}

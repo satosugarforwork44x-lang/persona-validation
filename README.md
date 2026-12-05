@@ -35,7 +35,7 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 
 自分の製品で使うときの流れ：
 
-1. `examples/spec.example.json` をもとに `spec.json` を書く（立場・割合・性格の偏り・言語・期待）
+1. `examples/presets/` から近い種類を選び、`spec.json` を書く（立場・割合・性格の偏り・言語・期待）
 2. `python3 scripts/make_personas.py spec.json --edge edge.json -o personas.json`
 3. 製品に合わせて `adapter.py` を書く（`examples/adapter_demo.py` が見本）
 4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
@@ -55,7 +55,9 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 | `references/pitfalls.md` | つまずきやすい点（ヘッドレスブラウザの言語、保存値の形式、乱数のずれなど） |
 | `references/bibliography.md` | 文献一覧（PDF は著作権のため含めない） |
 | `scripts/` | 生成・実行・計測・見積もり（Python。生成と見積もりは標準ライブラリのみ） |
-| `examples/` | デモのクイズ、仕様、アダプタ、端の人物像、自己テスト |
+| `references/domains.md` | 製品の種類ごとの出発点（アンケート・情報サイト・登録と導入・買い物・SNS・ゲーム・学習・公的な相談） |
+| `examples/presets/` | 上の8種類の仕様の雛形 |
+| `examples/` | 動作確認用の小さなデモ（短く作れるのでゲームのチェック画面にしただけ）、仕様、アダプタ、端の人物像、自己テスト |
 
 ## 限界
 

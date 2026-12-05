@@ -1,0 +1,189 @@
+{
+ "seed": "questionnaire",
+ "note": "Self-check or questionnaire. Honesty mix matters most; add edge personas by hand (references/honesty.md). Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "sources": {
+  "A01": "Example roles and shares: assumption"
+ },
+ "layers": [
+  "online",
+  "vitality"
+ ],
+ "reading": {
+  "ja": {
+   "unit": "chars",
+   "min": 300,
+   "mode": 653,
+   "max": 1200
+  },
+  "en": {
+   "unit": "words",
+   "min": 150,
+   "mode": 238,
+   "max": 400
+  }
+ },
+ "deep": {
+  "count": 200,
+  "roles": [
+   {
+    "role": "affected",
+    "title": "Person the questions are about",
+    "weight": 0.6,
+    "offsets": {
+     "N": 0.3
+    },
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   },
+   {
+    "role": "other_side",
+    "title": "Person on the other side of the situation",
+    "weight": 0.25,
+    "offsets": {},
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   },
+   {
+    "role": "third_party",
+    "title": "Professional or relative answering for someone",
+    "weight": 0.15,
+    "offsets": {
+     "C": 0.3
+    },
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   }
+  ]
+ },
+ "visitors": {
+  "count": 150,
+  "roles": [
+   {
+    "role": "affected",
+    "title": "Wants to understand their own situation",
+    "weight": 0.5,
+    "goals": {
+     "check": 0.7,
+     "help": 0.3
+    },
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      60,
+      600
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "stake"
+    }
+   },
+   {
+    "role": "curious",
+    "title": "Saw a link, wants a quick look",
+    "weight": 0.3,
+    "goals": {
+     "browse": 0.5,
+     "check": 0.5
+    },
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "general"
+    }
+   },
+   {
+    "role": "pro",
+    "title": "Professional checking whether to recommend it",
+    "weight": 0.2,
+    "goals": {
+     "sources": 0.6,
+     "check": 0.4
+    },
+    "context": {
+     "mobile": 0.4,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "pro"
+    }
+   }
+  ]
+ }
+}

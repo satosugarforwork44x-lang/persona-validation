@@ -12,10 +12,10 @@ Use five continuous dimensions — Openness (O), Conscientiousness (C), Extraver
 
 | Layer | What it adds | Source | Typical use |
 |---|---|---|---|
-| Sensation seeking and risk | Generalised risk-taking across six areas was related to impulsive sensation seeking, aggression and sociability, not to neuroticism (n=260). | Zuckerman & Kuhlman 2000 | Games (risky choices, gacha, speedruns), finance, safety messages |
-| Dark Triad | Machiavellianism, narcissism and subclinical psychopathy share a core of callous manipulation. | Furnham, Richards & Paulhus 2013 (review) | Griefers, scammers, harassment in chat or community features; moderation tests |
+| Sensation seeking and risk | Generalised risk-taking across six areas was related to impulsive sensation seeking, aggression and sociability, not to neuroticism (n=260). | Zuckerman & Kuhlman 2000 | Shops and finance (impulse, risky offers), safety messages, games (risky choices) |
+| Dark Triad | Machiavellianism, narcissism and subclinical psychopathy share a core of callous manipulation. | Furnham, Richards & Paulhus 2013 (review) | Harassment, scams and manipulation in any feature where people interact; moderation tests |
 | Narcissism by cohort | NPI scores of US college students rose 0.33 SD from 1982 to 2006 (85 samples, n=16,475). | Twenge et al. 2008 | Only as a range for self-promotion features; one study, US students, do not generalise |
-| Motives | Power, affiliation and achievement motives (the leadership motive pattern) predicted managerial advancement over the long term. | McClelland & Boyatzis 1982 (attached copy is a scan; details not re-checked) | Competitive versus social versus mastery players; team features |
+| Motives | Power, affiliation and achievement motives (the leadership motive pattern) predicted managerial advancement over the long term. | McClelland & Boyatzis 1982 (attached copy is a scan; details not re-checked) | Competitive versus social versus mastery orientation in teams, learning and games |
 | Vitality and energy | Subjective vitality covaries with well-being and physical symptoms, and is lower in people with chronic pain (six studies). | Ryan & Frederick 1997 | Fatigue: long sessions, late-night use, health and care apps |
 | Online discussion style | In 70 students grouped by Big Five profile, personality affected communication type, pattern and task engagement, but not message length. | Chen & Caropreso 2004 | Forums, chat, collaborative tasks |
 
@@ -33,7 +33,7 @@ Use five continuous dimensions — Openness (O), Conscientiousness (C), Extraver
 |---|---|---|
 | Patience | × (1 + 0.10·C − 0.10·N) | assumption |
 | Reading share | × (1 + 0.10·O) | assumption |
-| Risky choice in games | probability ↑ with sensation seeking | direction from Zuckerman & Kuhlman 2000; size is an assumption |
+| Risky choices (purchases, bets, in-game risks, fast decisions) | probability ↑ with sensation seeking | direction from Zuckerman & Kuhlman 2000; size is an assumption |
 | Social features use | ↑ with E for communication | direction from Seidman 2013; size is an assumption |
 
 Report these as assumptions and show how results change when they are set to zero (no personality effect). If the conclusion flips, the conclusion depends on the assumption.

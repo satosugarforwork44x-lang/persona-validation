@@ -1,0 +1,213 @@
+{
+ "seed": "game",
+ "note": "Game. See references/domains.md for edge personas. Roles, shares and contexts are examples (assumptions). Add your sources and product-specific expectations.",
+ "sources": {
+  "A01": "Example roles and shares: assumption"
+ },
+ "layers": [
+  "online",
+  "risk",
+  "vitality",
+  "dark"
+ ],
+ "reading": {
+  "ja": {
+   "unit": "chars",
+   "min": 300,
+   "mode": 653,
+   "max": 1200
+  },
+  "en": {
+   "unit": "words",
+   "min": 150,
+   "mode": 238,
+   "max": 400
+  }
+ },
+ "deep": {
+  "count": 200,
+  "roles": [
+   {
+    "role": "casual",
+    "title": "Plays a few minutes at a time",
+    "weight": 0.35,
+    "offsets": {
+     "C": -0.2
+    },
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   },
+   {
+    "role": "achiever",
+    "title": "Chases rankings",
+    "weight": 0.25,
+    "offsets": {
+     "C": 0.4
+    },
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   },
+   {
+    "role": "socialiser",
+    "title": "Plays with friends",
+    "weight": 0.25,
+    "offsets": {
+     "E": 0.6,
+     "A": 0.4
+    },
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   },
+   {
+    "role": "returning",
+    "title": "Coming back after a break",
+    "weight": 0.15,
+    "offsets": {},
+    "sources": [
+     "A01"
+    ],
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": []
+   }
+  ]
+ },
+ "visitors": {
+  "count": 150,
+  "roles": [
+   {
+    "role": "curious",
+    "title": "Saw a post or a video",
+    "weight": 0.6,
+    "goals": {
+     "browse": 0.4,
+     "start": 0.6
+    },
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "general"
+    }
+   },
+   {
+    "role": "parent",
+    "title": "Checks the game for a child",
+    "weight": 0.2,
+    "goals": {
+     "safety": 0.7,
+     "pricing": 0.3
+    },
+    "context": {
+     "mobile": 0.6,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "stake"
+    }
+   },
+   {
+    "role": "support",
+    "title": "Has a problem",
+    "weight": 0.2,
+    "goals": {
+     "help": 1.0
+    },
+    "context": {
+     "mobile": 0.7,
+     "lang": {
+      "en": 1.0
+     },
+     "translate": 0.0,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.45
+     ],
+     "entry": {
+      "home": 0.6,
+      "link": 0.3,
+      "search": 0.1
+     },
+     "stake": "stake"
+    }
+   }
+  ]
+ }
+}
