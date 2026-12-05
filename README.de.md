@@ -12,6 +12,7 @@ Ein Skill, mit dem man viele realistische, quellenbasierte Personas erstellt und
 | Erwartungen zuerst festlegen | Was jede Person erhalten muss, was nicht erscheinen darf und ob das Produkt ihre Verzerrung erkennen kann |
 | Mit dem echten Produkt durchspielen | Playwright antwortet wie jede Persona und prüft die Erwartungen (Smartphone- und Desktop-Breite) |
 | Wege abschätzen | Verweildauer, Abbrüche und Zielerreichung per Monte-Carlo-Simulation mit belegten Annahmen |
+| Bildschirme prüfen (UI) | Personas erhalten Farbsehen, Einhandbedienung, Alterssichtigkeit und Zoom, reduzierte Bewegung und Stress; dann werden Bildschirme und Design-Entwürfe nach WCAG 2.2 geprüft (Kontrast, Zielgröße, Schriftgröße, Umbruch, Zielwörter auf dem ersten Bildschirm) |
 | Berichten | Annahmentabelle zuerst; Schätzungen werden als Schätzungen gekennzeichnet |
 
 ## Grundsätze
@@ -41,6 +42,7 @@ Für das eigene Produkt:
 4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
 5. `python3 scripts/measure_pages.py --base URL --routes "" page1 page2 --locale ja-JP --locale en-US -o pages.json`
 6. `python3 scripts/journey_sim.py personas.json pages.json journey.json -o JOURNEY.md`
+7. `python3 scripts/ui_audit.py personas.json --config ui.json -o UI.md` (funktioniert auch mit vorhandenen Persona-Dateien)
 
 ## Inhalt
 
@@ -52,6 +54,7 @@ Für das eigene Produkt:
 | `references/honesty.md` | Sechs Ehrlichkeitsstile und ihre Bedeutung für das Produktdesign |
 | `references/online.md` | Selbstdarstellung im Netz, Generation, Kultur und Sprache |
 | `references/domains.md` | Ausgangspunkte nach Produkttyp (Fragebögen, Informationsseiten, Registrierung und Einstieg, Shops, soziale Netzwerke, Spiele, Lernen, öffentliche Beratungsangebote) |
+| `references/ui.md` | UI-Ebene: Sehen, Berühren, Aufmerksamkeit, Lesen, Vertrauen; Schwellenwerte und Quellen |
 | `references/assumptions.md` | Verhaltensannahmen und Quellen |
 | `references/pitfalls.md` | Typische Fallen (Sprache des Headless-Browsers, Format gespeicherter Werte, Verschiebung der Zufallszahlen u. a.) |
 | `references/bibliography.md` | Literaturverzeichnis (PDFs aus urheberrechtlichen Gründen nicht enthalten) |

@@ -12,6 +12,7 @@
 | 期待を先に書く | その人に何が届くべきか、何が出てはいけないか、偏りをアプリが見抜けるか |
 | 実際の製品で通す | Playwright で一人ずつ答え、期待と照合（スマートフォン幅とPC幅） |
 | 行動を見積もる | 滞在時間・途中でやめる・目的に届くかを、出典付きの仮定でモンテカルロ |
+| 画面を確かめる（UI） | 色覚・片手操作・老眼と拡大・動きを減らす設定・ストレスを人物像に持たせ、画面やデザインのモックを WCAG 2.2 の基準で確認（コントラスト、押す場所の大きさ、文字の大きさ、はみ出し、最初の画面に目的の言葉があるか） |
 | 記録する | 仮定の表を先頭に、見積もりであることを明記したレポート |
 
 ## このスキルの考え方
@@ -41,6 +42,7 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
 5. `python3 scripts/measure_pages.py --base URL --routes "" page1 page2 --locale ja-JP --locale en-US -o pages.json`
 6. `python3 scripts/journey_sim.py personas.json pages.json journey.json -o JOURNEY.md`
+7. `python3 scripts/ui_audit.py personas.json --config ui.json -o UI.md`（既存の人物像ファイルにも使える）
 
 ## 構成
 
@@ -51,6 +53,7 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 | `references/personality.md` | Big Five、刺激を求める傾向、ダークトライアド、動機、活力 |
 | `references/honesty.md` | 正直さの6種類と、アプリの設計への影響 |
 | `references/online.md` | オンラインの自己呈示、世代、文化と言語、ゲーム・コミュニティの人物像 |
+| `references/ui.md` | UI の層：見る・触る・注意・読む・信頼。基準と出典 |
 | `references/assumptions.md` | 行動の仮定と出典 |
 | `references/pitfalls.md` | つまずきやすい点（ヘッドレスブラウザの言語、保存値の形式、乱数のずれなど） |
 | `references/bibliography.md` | 文献一覧（PDF は著作権のため含めない） |

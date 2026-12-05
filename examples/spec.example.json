@@ -10,7 +10,8 @@
   "online",
   "risk",
   "vitality",
-  "dark"
+  "dark",
+  "ui"
  ],
  "generations": {
   "1995-2010": 0.5,

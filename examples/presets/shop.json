@@ -5,7 +5,8 @@
   "A01": "Example roles and shares: assumption"
  },
  "layers": [
-  "risk"
+  "risk",
+  "ui"
  ],
  "reading": {
   "ja": {

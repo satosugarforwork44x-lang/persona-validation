@@ -15,6 +15,7 @@ A persona is a test fixture: an archetype built from data, with expectations wri
 | `honesty` | One of six response styles (see `honesty.md`) | `self_deceived` |
 | `online` | Self-presentation layer (see `online.md`) | `{"ideal_self": 0.8, "multiple_selves": 0.3, "belonging_need": 0.6}` |
 | `generation` | Birth-cohort band, used as context only | `1995-2010` |
+| `extra.ui` | UI conditions (layer `ui`, see `ui.md`) | `{"cvd": "deutan", "one_hand": true, "presbyopia": false, "text_zoom": 1.0, "reduced_motion": false, "stress": 0.6, "literacy": "mid", "reading": "scan"}` |
 | `context` | Device, language, auto-translation, patience, reading speed, reading share, entry | `{"device": "mobile", "lang": "en", "translate": false}` |
 | `truth` | What is actually the case | "Gives up when a form asks for a document they do not have" |
 | `answers` | What they will answer or do in the product | product-specific |

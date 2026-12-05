@@ -6,7 +6,8 @@
  },
  "layers": [
   "online",
-  "vitality"
+  "vitality",
+  "ui"
  ],
  "reading": {
   "ja": {

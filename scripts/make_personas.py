@@ -120,6 +120,42 @@ def make_context(rng: random.Random, ctx: dict, t: dict, effects: dict, reading:
     }
 
 
+UI_DEFAULT = {  # shares; sources and assumptions in references/ui.md
+    "cvd": 0.026,            # JP mixed sexes (men ~5%, women ~0.2%); set 0.045 for Northern Europe
+    "deutan_share": 0.75,    # assumption: deutan more common than protan
+    "one_hand": 0.49,        # Hoober 2013, phone users only
+    "presbyopia": 0.25,      # assumption; raise for older roles
+    "text_zoom": 0.05,       # assumption; x3 when presbyopia
+    "reduced_motion": 0.05,  # assumption
+    "distracted": 0.4,       # assumption, phone users only
+    "stress": [0.1, 0.5],    # assumption; set per role
+    "literacy": {"low": 0.15, "mid": 0.55, "high": 0.3},
+}
+
+
+def make_ui(rng: random.Random, mobile: bool, read_share: float, role_ui: dict | None = None,
+            t: dict | None = None) -> dict:
+    """UI conditions for one persona. Usable on any persona file (see ui_audit.py)."""
+    u = {**UI_DEFAULT, **(role_ui or {})}
+    t = t or {}
+    presby = rng.random() < u["presbyopia"]
+    cvd = "none"
+    if rng.random() < u["cvd"]:
+        cvd = "deutan" if rng.random() < u["deutan_share"] else "protan"
+    lo, hi = u["stress"]
+    return {
+        "cvd": cvd,
+        "one_hand": mobile and rng.random() < u["one_hand"],
+        "presbyopia": presby,
+        "text_zoom": 2.0 if rng.random() < u["text_zoom"] * (3 if presby else 1) else 1.0,
+        "reduced_motion": rng.random() < u["reduced_motion"],
+        "distracted": mobile and rng.random() < u["distracted"],
+        "stress": round(min(1.0, max(0.0, rng.uniform(lo, hi) + 0.1 * t.get("N", 0.0))), 2),
+        "literacy": pick(rng, u["literacy"]),
+        "reading": "scan" if read_share < 0.35 else "read",
+    }
+
+
 def build(spec: dict) -> dict:
     seed = str(spec.get("seed", "persona-validation"))
     honesty_mix = spec.get("honesty_mix", HONESTY_DEFAULT)
@@ -158,6 +194,9 @@ def build(spec: dict) -> dict:
                     p.extra["dark_triad"] = round(clip(rng.gammavariate(1.5, 0.6) - 0.9), 2)
                 if "vitality" in layers:
                     p.extra["vitality"] = round(clip(rng.gauss(-0.3 * t["N"], 1.0)), 2)
+                if "ui" in layers:
+                    p.extra["ui"] = make_ui(rng, p.context["device"] == "mobile", p.context["read_share"],
+                                            role.get("ui"), t)
                 if kind == "visitors":
                     p.goal = pick(rng, role.get("goals", {"browse": 1.0}))
                 d = asdict(p)
@@ -167,7 +206,7 @@ def build(spec: dict) -> dict:
                             d["expect"][k] += rule.get(k, [])
                 out[kind].append(d)
     out["assumptions"] = {
-        "honesty_mix": honesty_mix, "effects": effects, "online_weights": ONLINE,
+        "honesty_mix": honesty_mix, "effects": effects, "online_weights": ONLINE, "ui_default": UI_DEFAULT,
         "note": "Directions come from sources; sizes and mixes are assumptions (references/).",
     }
     return out

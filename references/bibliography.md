@@ -51,6 +51,14 @@ PDFs are not included in this repository (copyright). Each entry says how it is 
 - Peytchev, A. (2009). Survey breakoff. *Public Opinion Quarterly*.
 - 小林・川嶋 (2018). Japanese silent reading speed of university students (n=200).
 
+## UI layer
+
+- W3C (2023). Web Content Accessibility Guidelines (WCAG) 2.2. Success criteria 1.1.1, 1.4.3, 1.4.4, 1.4.10, 2.3.3, 2.5.5, 2.5.8, 4.1.2.
+- Hoober, S. (2013). How do users really hold mobile devices? UXmatters. — more than 1,300 observations.
+- Nielsen Norman Group (2018). Scrolling and attention (eyetracking; about 57% of viewing time above the fold).
+- Machado, G. M., Oliveira, M. M., & Fernandes, L. A. F. (2009). A physiologically-based model for simulation of color vision deficiency. *IEEE TVCG*, 15(6).
+- 日本眼科学会・日本眼科医会 (2013). 色覚の頻度（男性約5%、女性約0.2%）. 中村 (2023) も同じ値を引用.
+
 ## Supplied but not used
 
 - Crowl & Louvar, *Chemical Process Safety* (not about personas).

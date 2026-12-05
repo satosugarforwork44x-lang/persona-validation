@@ -12,6 +12,7 @@ A skill for building many realistic, source-grounded personas and using them to 
 | Write expectations first | What each person must get, what must not appear, and whether the product can detect their bias |
 | Run them through the real product | Playwright answers as each persona and checks the expectations (phone and desktop widths) |
 | Estimate journeys | Time on page, drop-out and goal reach, by Monte Carlo with sourced assumptions |
+| Check screens (UI) | Give personas colour vision, one-handed use, presbyopia and zoom, reduced motion and stress, then check screens and design mock-ups against WCAG 2.2 thresholds (contrast, target size, text size, reflow, goal words on the first screen) |
 | Report | Assumptions table first; estimates are labelled as estimates |
 
 ## Principles
@@ -41,6 +42,7 @@ For your own product:
 4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
 5. `python3 scripts/measure_pages.py --base URL --routes "" page1 page2 --locale ja-JP --locale en-US -o pages.json`
 6. `python3 scripts/journey_sim.py personas.json pages.json journey.json -o JOURNEY.md`
+7. `python3 scripts/ui_audit.py personas.json --config ui.json -o UI.md` (works on existing persona files too)
 
 ## Contents
 
@@ -52,6 +54,7 @@ For your own product:
 | `references/honesty.md` | Six honesty styles and what they mean for product design |
 | `references/online.md` | Online self-presentation, generation, culture and language |
 | `references/domains.md` | Starting points by product type (questionnaires, content sites, signup and onboarding, shops, social networks, games, learning, public help services) |
+| `references/ui.md` | UI layer: seeing, touching, attending, reading, trusting; thresholds and sources |
 | `references/assumptions.md` | Behaviour assumptions and sources |
 | `references/pitfalls.md` | Common traps (headless browser locale, stored value formats, random-seed drift and more) |
 | `references/bibliography.md` | Bibliography (PDFs not included, for copyright reasons) |

@@ -1,0 +1,11 @@
+{
+ "seed": "demo",
+ "journey": "journey.example.json",
+ "screens": [
+  {"name": "home-ja", "url": "demo/index.html", "hash": "#/", "locale": "ja-JP", "lang": "ja"},
+  {"name": "quiz-ja", "url": "demo/index.html", "hash": "#/quiz", "locale": "ja-JP", "lang": "ja", "goal_check": false},
+  {"name": "home-en", "url": "demo/index.html", "hash": "#/", "locale": "en-US", "lang": "en"}
+ ],
+ "roles_ui": {},
+ "notes": ["Demo page: link colour #2a6 on white is below 4.5:1 on purpose, so the report has something to show."]
+}

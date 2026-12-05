@@ -6,7 +6,8 @@
  },
  "layers": [
   "online",
-  "dark"
+  "dark",
+  "ui"
  ],
  "reading": {
   "ja": {

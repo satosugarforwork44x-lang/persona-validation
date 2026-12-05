@@ -4,7 +4,9 @@
  "sources": {
   "A01": "Example roles and shares: assumption"
  },
- "layers": [],
+ "layers": [
+  "ui"
+ ],
  "reading": {
   "ja": {
    "unit": "chars",

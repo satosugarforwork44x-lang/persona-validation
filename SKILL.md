@@ -1,6 +1,6 @@
 ---
 name: persona-validation
-description: Build realistic, source-grounded personas (personality, honesty, online self-presentation, generation, device, language) and use them to test a web app, questionnaire, game or online service before real users see it. Use when asked to create personas, simulate users, check whether users reach a goal or drop out, or validate a diagnostic or quiz with synthetic people.
+description: Build realistic, source-grounded personas (personality, honesty, online self-presentation, generation, device, language, vision, one-handed use, stress) and use them to test a web app, questionnaire, game or online service before real users see it. Use when asked to create personas, simulate users, check whether users reach a goal or drop out, validate a diagnostic or quiz with synthetic people, or check screens and design mock-ups for UI/UX problems (contrast, colour vision, target size, zoom, first screen).
 ---
 
 # Persona validation
@@ -29,6 +29,7 @@ Track these as a task list.
 5. **Write expectations first** for every persona: what must appear, what must not appear, and whether the product can detect their bias (`detectable: false` is allowed and must be reported).
 6. **Run them through the real product.** Write a small adapter (see `scripts/run_personas.py`) that answers like the persona and reads what the product shows. Check expectations. Run at a phone width and a desktop width.
 7. **Estimate journeys.** Measure pages (`scripts/measure_pages.py`), then `scripts/journey_sim.py` estimates time on page, drop-out and which goals visitors reach. Its report starts with the assumptions table; keep it there.
+7b. **Check screens (UI).** With the `ui` layer, `scripts/ui_audit.py` renders each screen or design mock-up under every persona's width, zoom, colour vision and motion setting, and reports contrast, target size, text size, reflow, first-screen goal words, thumb reach, motion and missing names, per screen and per role. It works on any persona file, including personas made before this skill (they get a `ui` block seeded by id). Mechanical checks find problems; still have a few people look at the screen. See `references/ui.md`.
 8. **When something fails, decide whose error it is**: the product's, or the persona's expectation. Fix one or the other and write down which, and why. Never silently loosen an expectation.
 9. **Optional deeper checks**: exhaustive combination checks for scoring logic (every answer combination; check monotonicity), ablation (remove questions and see how much understanding is lost), interim results (show partial results earlier and measure how many more people get something).
 10. **Report** in a table: who passes, who does not reach the goal, where people drop out, which biases go undetected, and every assumption.
@@ -44,6 +45,7 @@ Track these as a task list.
 | Online self | Self-presentation, belonging, ideal and multiple selves, behaviour versus self-report | `online.md` |
 | Generation and culture | Cohort context as ranges, never stereotypes; bicultural identity; language and auto-translation | `online.md` |
 | Context | Device, patience, reading speed and share, entry point | `assumptions.md` |
+| UI | Colour vision, one-handed use, presbyopia and zoom, reduced motion, distraction, stress, digital literacy, scanning vs reading | `ui.md` |
 | Product type | Which layers and edge personas matter for questionnaires, content, onboarding, shops, communities, games, learning, public services | `domains.md` |
 
 ## Rules
@@ -60,6 +62,7 @@ Track these as a task list.
 - `scripts/make_personas.py` — generate deep users and visitors from a spec (stdlib only).
 - `scripts/measure_pages.py` — measure routes with Playwright: characters, blocks, links, what is visible on the first screen.
 - `scripts/journey_sim.py` — Monte Carlo of visitors over measured pages; writes a Markdown report with the assumptions table.
+- `scripts/ui_audit.py` — check screens and mock-ups under each persona's UI conditions (WCAG 2.2 thresholds; colour-vision simulation).
 - `scripts/run_personas.py` — drive the real product with an adapter and check expectations.
 - `examples/presets/` — starter specs for eight product types.
 - `examples/` — a small bilingual demo (a game check page, chosen only because it is short), its spec, adapter and edge personas, used to self-test the scripts.
