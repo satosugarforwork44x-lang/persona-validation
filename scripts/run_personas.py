@@ -13,7 +13,7 @@ The adapter is a small Python file you write for your product. It must define:
 
 Optional in the adapter:
     LOCALE = {"ja": "ja-JP", "en": "en-US"}   # persona language -> browser locale
-    async def setup(page, persona, base)       # e.g. clear storage
+    async def setup(page, persona, base)       # reset state (pages are reused across personas)
 
 Checks: every string in expect.must appears in the returned text, no string in
 expect.must_not appears, no page errors, no horizontal overflow. Exit code 1 if anything fails.
@@ -37,41 +37,65 @@ def load_adapter(path: Path):
     return mod
 
 
-async def run_all(personas: list[dict], adapter, base: str, widths: list[int]) -> list[dict]:
+async def run_one(page, ps: dict, adapter, base: str, w: int, errors: list[str]) -> dict:
+    errors.clear()
+    if hasattr(adapter, "setup"):
+        await adapter.setup(page, ps, base)
+    try:
+        text = await adapter.run(page, ps, base)
+    except Exception as e:  # report, keep going
+        text = ""
+        errors.append(f"adapter: {e}")
+    overflow = await page.evaluate("document.documentElement.scrollWidth - innerWidth")
+    exp = ps.get("expect", {})
+    missing = [s for s in exp.get("must", []) if s not in text]
+    present = [s for s in exp.get("must_not", []) if s in text]
+    return {"id": ps["id"], "role": ps["role"], "honesty": ps.get("honesty"), "width": w,
+            "ok": not (missing or present or errors or overflow > 1), "missing": missing, "present": present,
+            "errors": list(errors), "overflow": overflow, "detectable": ps.get("detectable", True)}
+
+
+async def run_all(personas: list[dict], adapter, base: str, widths: list[int], jobs: int) -> list[dict]:
+    """One page per (width, locale, worker), reused across personas; the adapter's setup() must reset state.
+    Opening a fresh page per persona is much slower on large single-file apps."""
     from playwright.async_api import async_playwright
     locales = getattr(adapter, "LOCALE", {})
-    out = []
+    groups: dict[tuple, list[dict]] = collections.defaultdict(list)
+    for ps in personas:
+        # Explicit locale: headless Chromium is en-US otherwise (references/pitfalls.md).
+        groups[locales.get(ps.get("context", {}).get("lang", "en"), "en-US")].append(ps)
+    out: list[dict] = []
     async with async_playwright() as p:
         browser = await p.chromium.launch()
-        for w in widths:
-            for ps in personas:
-                lang = ps.get("context", {}).get("lang", "en")
-                # Explicit locale: headless Chromium is en-US otherwise (references/pitfalls.md).
-                page = await browser.new_page(locale=locales.get(lang, "en-US"), viewport={"width": w, "height": 900})
-                errors: list[str] = []
-                page.on("pageerror", lambda e: errors.append(str(e)))
-                if hasattr(adapter, "setup"):
-                    await adapter.setup(page, ps, base)
-                try:
-                    text = await adapter.run(page, ps, base)
-                except Exception as e:  # report, keep going
-                    text, errors = "", errors + [f"adapter: {e}"]
-                overflow = await page.evaluate("document.documentElement.scrollWidth - innerWidth")
-                exp = ps.get("expect", {})
-                missing = [s for s in exp.get("must", []) if s not in text]
-                present = [s for s in exp.get("must_not", []) if s in text]
-                ok = not (missing or present or errors or overflow > 1)
-                out.append({"id": ps["id"], "role": ps["role"], "honesty": ps.get("honesty"), "width": w,
-                            "ok": ok, "missing": missing, "present": present, "errors": errors, "overflow": overflow,
-                            "detectable": ps.get("detectable", True)})
-                await page.close()
+
+        async def worker(loc: str, w: int, chunk: list[dict]) -> None:
+            page = await browser.new_page(locale=loc, viewport={"width": w, "height": 900})
+            errors: list[str] = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            for ps in chunk:
+                out.append(await run_one(page, ps, adapter, base, w, errors))
+            await page.close()
+
+        tasks = [worker(loc, w, ps_list[i::jobs]) for w in widths for loc, ps_list in groups.items() for i in range(jobs) if ps_list[i::jobs]]
+        await asyncio.gather(*tasks)
         await browser.close()
-    return out
+    return sorted(out, key=lambda r: (r["width"], r["id"]))
 
 
-def report(rows: list[dict], path: Path) -> int:
+def honesty_effect(personas: list[dict], adapter) -> str | None:
+    """Warn when the adapter answers the same whatever the honesty style (then the honesty rows mean nothing)."""
+    if not hasattr(adapter, "answers"):
+        return "The adapter has no answers(persona) function, so the effect of honesty styles could not be checked."
+    styled = [p for p in personas if p.get("honesty", "honest") != "honest" and "answers" not in p]
+    if styled and all(adapter.answers(p) == adapter.answers({**p, "honesty": "honest"}) for p in styled):
+        return ("Honesty styles did not change any answer: the adapter ignores persona['honesty']. "
+                "Results by honesty style below are therefore not informative (see references/honesty.md).")
+    return None
+
+
+def report(rows: list[dict], path: Path, warning: str | None = None) -> int:
     fails = [r for r in rows if not r["ok"]]
-    L = ["# Persona run", "", f"{len(rows)} runs, {len(fails)} failed.", "",
+    L = ["# Persona run", "", f"{len(rows)} runs, {len(fails)} failed.", ""] + ([f"> **Warning:** {warning}", ""] if warning else []) + [
          "| Role | Runs | Passed |", "|---|---|---|"]
     by = collections.defaultdict(list)
     for r in rows:
@@ -100,11 +124,16 @@ def main() -> None:
     ap.add_argument("adapter", type=Path)
     ap.add_argument("--base", required=True)
     ap.add_argument("--width", action="append", type=int, default=None)
+    ap.add_argument("--jobs", type=int, default=4, help="pages in parallel per width and locale")
     ap.add_argument("-o", "--out", type=Path, default=Path("REPORT.md"))
     a = ap.parse_args()
     personas = json.loads(a.personas.read_text(encoding="utf-8"))["deep"]
-    rows = asyncio.run(run_all(personas, load_adapter(a.adapter), a.base, a.width or [390, 1280]))
-    sys.exit(report(rows, a.out))
+    adapter = load_adapter(a.adapter)
+    rows = asyncio.run(run_all(personas, adapter, a.base, a.width or [390, 1280], a.jobs))
+    warning = honesty_effect(personas, adapter)
+    if warning:
+        print("warning:", warning)
+    sys.exit(report(rows, a.out, warning))
 
 
 if __name__ == "__main__":

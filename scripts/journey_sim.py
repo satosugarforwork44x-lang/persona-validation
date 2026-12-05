@@ -28,11 +28,29 @@ ASSUME = {  # value, source or "assumption" (references/assumptions.md)
     "translate_speed": (0.5, "assumption"),
     "translate_share": (0.7, "assumption"),
     "max_hops": (6, "assumption"),
+    "explore": (0.6, "assumption: share who try a menu path when no link names the goal"),
 }
 
 
 def setting(cfg: dict, key: str):
     return cfg.get("assumptions", {}).get(key, ASSUME[key][0])
+
+
+def next_hop(cur: str, target: str, routes: list[str], page) -> str | None:
+    """First step of the shortest link path from cur to target (breadth-first)."""
+    prev = {cur: None}
+    queue = [cur]
+    while queue:
+        r = queue.pop(0)
+        if r == target:
+            while prev[r] != cur and prev[r] is not None:
+                r = prev[r]
+            return r
+        for l in page(r)["links"]:
+            if l["h"] in routes and l["h"] not in prev:
+                prev[l["h"]] = r
+                queue.append(l["h"])
+    return None
 
 
 def visit(v: dict, pages: dict, cfg: dict, run: int) -> dict:
@@ -88,6 +106,12 @@ def visit(v: dict, pages: dict, cfg: dict, run: int) -> dict:
         links = [l for l in P["links"] if l["h"] == target and l["h"] in routes]
         if not links:
             links = [l for l in P["links"] if l["h"] in routes and any(s.lower() in l["t"].lower() for s in scent)]
+        if not links:
+            # No direct or labelled link: some visitors explore menus. Follow the next hop of the
+            # shortest path in the site's link graph, with probability "explore" (assumption).
+            nxt = next_hop(cur, target, routes, page)
+            if nxt is not None and rng.random() < setting(cfg, "explore"):
+                links = [l for l in P["links"] if l["h"] == nxt]
         if not links:
             return {"reached": False, "why": f"no path from '{cur or 'home'}'", "t": t, "blocks": blocks}
         l = min(links, key=lambda x: x["y"])

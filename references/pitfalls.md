@@ -14,3 +14,7 @@
 | Hidden assumptions | Numbers in a report look like measurements. | Assumptions table first; label estimates as estimates. |
 | One width | A layout that works on desktop overflows on a phone. | Run at 390 px and 1280 px at least; check horizontal overflow. |
 | Content warnings in tests | Text checks fail because sensitive content is collapsed behind a warning, or pass because the warning is missing. | Test both: the warning is closed by default, and the content is right when opened. |
+| A fresh page per persona | On a large single-file app, opening a new browser page for every persona takes seconds each; hundreds of personas time out. | Reuse one page per width and locale, reset state in the adapter's `setup()`, run a few pages in parallel (`--jobs`). |
+| Adapter ignores honesty | The adapter answers from traits only, so every honesty style passes and the "by honesty" table means nothing. | Make `answers()` depend on `persona["honesty"]`; `run_personas.py` warns when it does not. |
+| Goals reachable only through menus | If the home page does not link to a goal, the estimate depends on how many visitors explore menus (the `explore` assumption). | Report goals that need menus separately; if possible, compare with a second, independent model before trusting the number. |
+

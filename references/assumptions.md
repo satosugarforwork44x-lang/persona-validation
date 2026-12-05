@@ -18,6 +18,7 @@
 | Second-language reading | speed × 0.6, read share × 0.8 | assumption |
 | Personality effects | patience × (1 + 0.10·C − 0.10·N), read share × (1 + 0.10·O) | assumption (see `personality.md`) |
 | Returning later to resume | 30% | assumption |
+| Exploring menus when no link names the goal | 60% follow the shortest menu path | assumption (`explore` in journey_sim.py) |
 
 ## How to report
 
