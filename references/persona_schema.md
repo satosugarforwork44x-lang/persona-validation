@@ -1,0 +1,56 @@
+# Persona schema
+
+A persona is a test fixture: an archetype built from data, with expectations written before the test runs. It represents a pattern of goals, behaviour and motives, not a real or average person (Blomkvist 2002; Pruitt & Grudin 2003).
+
+## Deep user (goes through the main flow)
+
+| Field | Meaning | Example |
+|---|---|---|
+| `id` | Stable id | `P017` |
+| `role` | Role from the spec | `new_player`, `resident_parent`, `teacher` |
+| `title` | One line a human can picture | "Returns after two years, plays on the train" |
+| `background` | Typical situation, with source ids | "Lapsed player; the survey shows 30% return within a year [S04]" |
+| `sources` | Source ids used | `["S04", "S11"]` |
+| `traits` | Big Five as z-scores, plus optional layers (see `personality.md`) | `{"O": 0.4, "C": -1.1, "E": 0.2, "A": 0.0, "N": 1.3}` |
+| `honesty` | One of six response styles (see `honesty.md`) | `self_deceived` |
+| `online` | Self-presentation layer (see `online.md`) | `{"ideal_self": 0.8, "multiple_selves": 0.3, "belonging_need": 0.6}` |
+| `generation` | Birth-cohort band, used as context only | `1995-2010` |
+| `context` | Device, language, auto-translation, patience, reading speed, reading share, entry | `{"device": "mobile", "lang": "en", "translate": false}` |
+| `truth` | What is actually the case | "Quits when a level takes more than 3 tries" |
+| `answers` | What they will answer or do in the product | product-specific |
+| `expect` | What must and must not happen | `{"must": ["hint after 2 fails"], "must_not": ["paywall before level 3"]}` |
+| `detectable` | Whether the product could notice the gap between `truth` and `answers` | `false` for a consistent liar |
+
+Keep `truth` and `answers` separate. That is what makes it possible to test whether the product notices bias, lying and self-deception.
+
+## Visitor (glances and leaves)
+
+| Field | Meaning | Default source |
+|---|---|---|
+| `role`, `title`, `weight` | Who, and how common | spec |
+| `goal` | What they want to find (a route or `browse`) | spec |
+| `entry` | `home`, `link` (deep link to the goal), `search` | spec |
+| `device` | `mobile` share | assumption unless you have analytics |
+| `patience_s` | Seconds before leaving | see `assumptions.md` |
+| `read_share` | Share of text actually read | Nielsen 2008 |
+| `speed` | Characters (or words) per minute | language-specific, see `assumptions.md` |
+| `lang`, `translate` | Language read; whether auto-translation is used | spec |
+
+## Edge personas to write by hand
+
+The generator samples the middle of the distribution. Always add these by hand when they apply:
+
+- consistent liar (answers coherently in their own favour) — usually `detectable: false`
+- inconsistent liar (contradicts themselves) — should be detected
+- self-deceived (believes their own account) — often `detectable: false`
+- socially desirable responder (looks good) and self-blamer (too harsh on self)
+- someone in danger (the product must show safety information first)
+- minors (age-appropriate content, no harmful detail)
+- third parties (professionals, relatives) who use the product on behalf of someone
+- readers of another language, with and without auto-translation
+- low vision, screen-reader or one-hand phone users (inclusive design; Marshall et al. 2015)
+- for games and communities: griefers and manipulators (Dark Triad), thrill seekers, lurkers, returning players
+
+## Expectations
+
+Write expectations as checks a script can run: text that must appear, text that must not appear, a route that must be reachable within N steps, a result category. Each expectation names the source or rule it comes from. If a check fails, decide whether the product or the expectation is wrong, and record the decision.

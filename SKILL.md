@@ -1,0 +1,64 @@
+---
+name: persona-validation
+description: Build realistic, source-grounded personas (personality, honesty, online self-presentation, generation, device, language) and use them to test a web app, questionnaire, game or online service before real users see it. Use when asked to create personas, simulate users, check whether users reach a goal or drop out, or validate a diagnostic or quiz with synthetic people.
+---
+
+# Persona validation
+
+Make many realistic synthetic people, write down **what each of them should get** from the product, and then check automatically whether they get it. Personas here are test fixtures, not marketing portraits.
+
+Reply in the user's language. Keep every number traceable to a source, or label it **assumption**.
+
+## When this works, and when it does not
+
+- It works for: questionnaires and self-checks, onboarding flows, content sites, games and community features, anything where "who reaches what, and who gives up where" matters.
+- It does **not** replace real users. Personas built on assumptions can mislead; data-rich personas are better than assumption-based ones (Marshall et al. 2015; Matthews et al. 2012). Say this in every report.
+- Self-report cannot catch people who answer consistently in their own favour, or who are unaware of their own behaviour. Design personas for these cases and report which ones the product cannot detect.
+
+## Procedure
+
+Track these as a task list.
+
+1. **Fix the goal.** Write, in one sentence each, what the product must let a user find out or do. These become the expectations. Ask the user if unclear; do not invent goals.
+2. **Collect sources for the population.** Who uses it (roles and rough shares), what situations they are in, and typical numbers. Prefer official statistics, peer-reviewed studies and the user's own research. Record each source with sample size (n). Anything without a source is an assumption and is labelled as one.
+3. **Write the spec** (`spec.json`, see `references/persona_schema.md`): roles, weights, trait ranges, honesty mix, online layer, generation, devices, languages, and the expectations per role. Start from `examples/spec.example.json`.
+4. **Generate people.** `python3 scripts/make_personas.py spec.json -o personas.json` (deterministic seed). Two populations:
+   - **deep users**, who go through the main flow (quiz, game session, signup);
+   - **visitors**, who glance and leave (patience, reading share and entry point matter most).
+   Then hand-write 10–30 **edge personas** the generator will not produce: liars, the self-deceived, people in danger, minors, third parties (professionals, family), people who only read another language, people using auto-translation, assistive-technology users.
+5. **Write expectations first** for every persona: what must appear, what must not appear, and whether the product can detect their bias (`detectable: false` is allowed and must be reported).
+6. **Run them through the real product.** Write a small adapter (see `scripts/run_personas.py`) that answers like the persona and reads what the product shows. Check expectations. Run at a phone width and a desktop width.
+7. **Estimate journeys.** Measure pages (`scripts/measure_pages.py`), then `scripts/journey_sim.py` estimates time on page, drop-out and which goals visitors reach. Its report starts with the assumptions table; keep it there.
+8. **When something fails, decide whose error it is**: the product's, or the persona's expectation. Fix one or the other and write down which, and why. Never silently loosen an expectation.
+9. **Optional deeper checks**: exhaustive combination checks for scoring logic (every answer combination; check monotonicity), ablation (remove questions and see how much understanding is lost), interim results (show partial results earlier and measure how many more people get something).
+10. **Report** in a table: who passes, who does not reach the goal, where people drop out, which biases go undetected, and every assumption.
+
+## Persona layers (details in `references/`)
+
+| Layer | Use | Reference |
+|---|---|---|
+| Role and goal | What they came for; goal-directed design | `persona_schema.md` |
+| Situation | The actual facts of their case, separate from what they answer | `persona_schema.md` |
+| Personality | Big Five as continuous levels, not types; optional sensation seeking, Dark Triad, motives, vitality | `personality.md` |
+| Honesty | Six response styles, including consistent lying and self-deception | `honesty.md` |
+| Online self | Self-presentation, belonging, ideal and multiple selves, behaviour versus self-report | `online.md` |
+| Generation and culture | Cohort context as ranges, never stereotypes; bicultural identity; language and auto-translation | `online.md` |
+| Context | Device, patience, reading speed and share, entry point | `assumptions.md` |
+
+## Rules
+
+- **Never base a persona on an identifiable real person** (the user, their family, colleagues, players). Use archetypes compiled from data (Blomkvist 2002). If the user offers their own story, turn it into a general pattern with no names, places or dates.
+- Do not use MBTI-style types; use continuous dimensions (McCrae & Costa 1989).
+- Treat generation labels as context with wide spread. Do not write "Gen Z users are X".
+- Every behaviour multiplier derived from personality is an assumption unless a source gives the size. Keep them small and visible in the spec.
+- LLM-generated personas are plausible text, not data. Use an LLM to draft, then tie each attribute to a source or mark it as an assumption.
+- Before trusting results, read `references/pitfalls.md` (headless browser locale, stored value formats, random-seed drift, and more).
+
+## Files
+
+- `scripts/make_personas.py` — generate deep users and visitors from a spec (stdlib only).
+- `scripts/measure_pages.py` — measure routes with Playwright: characters, blocks, links, what is visible on the first screen.
+- `scripts/journey_sim.py` — Monte Carlo of visitors over measured pages; writes a Markdown report with the assumptions table.
+- `scripts/run_personas.py` — drive the real product with an adapter and check expectations.
+- `examples/` — a small demo quiz, its spec, adapter and expected output, used to self-test the scripts.
+- `references/` — schema, personality, honesty, online and generation, assumptions with sources, pitfalls, bibliography.

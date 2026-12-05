@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""Generate source-grounded personas (deep users and visitors) from a spec.
+
+Usage:
+    python3 make_personas.py spec.json -o personas.json [--edge edge.json]
+
+Standard library only. Every random draw is seeded from the persona id, so adding
+personas never reshuffles the others (see references/pitfalls.md).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+from dataclasses import dataclass, field, asdict
+from pathlib import Path
+from typing import Any
+
+BIG5 = ("O", "C", "E", "A", "N")
+HONESTY_DEFAULT = {  # coverage mix, not prevalence (references/honesty.md)
+    "honest": 0.60, "social_desirable": 0.10, "self_deceived": 0.10,
+    "self_blame": 0.07, "inconsistent_liar": 0.07, "consistent_liar": 0.06,
+}
+UNDETECTABLE = {"consistent_liar", "self_deceived"}
+# Directions from sources, sizes are assumptions (references/online.md, personality.md).
+ONLINE = {
+    "ideal_self": {"N": 0.6, "E": -0.4},          # Gahlot & Imran 2025 (direction)
+    "multiple_selves": {"N": 0.6},                 # Gahlot & Imran 2025 (direction)
+    "belonging_need": {"A": 0.5, "N": 0.5},        # Seidman 2013 (direction)
+    "self_presentation": {"N": 0.5, "C": -0.5},    # Seidman 2013 (direction)
+    "communicates": {"E": 0.8},                    # Seidman 2013 (direction)
+}
+EFFECTS_DEFAULT = {"patience": {"C": 0.10, "N": -0.10}, "read_share": {"O": 0.10}}  # assumption
+
+
+def pick(rng: random.Random, weights: dict[str, float]) -> str:
+    keys = list(weights)
+    return rng.choices(keys, weights=[weights[k] for k in keys])[0]
+
+
+def clip(x: float, lim: float = 2.5) -> float:
+    return max(-lim, min(lim, x))
+
+
+def sigmoid(x: float) -> float:
+    return 1 / (1 + math.exp(-x))
+
+
+def get_path(obj: dict, path: str) -> Any:
+    for part in path.split("."):
+        if not isinstance(obj, dict) or part not in obj:
+            return None
+        obj = obj[part]
+    return obj
+
+
+def holds(cond: dict, persona: dict) -> bool:
+    """A condition like {"field": "traits.E", "op": ">", "value": 0.5}."""
+    v = get_path(persona, cond["field"])
+    if v is None:
+        return False
+    op, ref = cond.get("op", "=="), cond["value"]
+    ops = {"==": lambda: v == ref, "!=": lambda: v != ref, ">": lambda: v > ref, "<": lambda: v < ref,
+           ">=": lambda: v >= ref, "<=": lambda: v <= ref, "in": lambda: v in ref}
+    return ops[op]()
+
+
+@dataclass
+class Persona:
+    id: str
+    kind: str
+    role: str
+    title: str
+    sources: list[str]
+    traits: dict[str, float]
+    honesty: str
+    detectable: bool
+    generation: str | None
+    context: dict[str, Any]
+    online: dict[str, float] = field(default_factory=dict)
+    extra: dict[str, float] = field(default_factory=dict)
+    goal: str | None = None
+    expect: dict[str, list[str]] = field(default_factory=lambda: {"must": [], "must_not": []})
+
+
+def make_traits(rng: random.Random, offsets: dict[str, float]) -> dict[str, float]:
+    return {k: round(clip(rng.gauss(offsets.get(k, 0.0), 1.0)), 2) for k in BIG5}
+
+
+def make_online(rng: random.Random, t: dict[str, float]) -> dict[str, float]:
+    out = {}
+    for name, w in ONLINE.items():
+        z = sum(w[k] * t[k] for k in w) + rng.gauss(0, 0.7)
+        out[name] = round(sigmoid(z), 2)
+    out["lurker"] = round(1 - out["communicates"], 2)
+    return out
+
+
+def scale(base: float, effects: dict[str, float], t: dict[str, float]) -> float:
+    return base * max(0.3, 1 + sum(w * t.get(k, 0.0) for k, w in effects.items()))
+
+
+def make_context(rng: random.Random, ctx: dict, t: dict, effects: dict, reading: dict) -> dict:
+    lang = pick(rng, ctx.get("lang", {"en": 1.0}))
+    r = reading.get(lang, reading.get("default", {"unit": "words", "min": 150, "mode": 238, "max": 400}))
+    lo, hi = ctx.get("patience_s", [60, 600])
+    patience = rng.lognormvariate(math.log(math.sqrt(lo * hi)), 0.45)
+    share_lo, share_hi = ctx.get("read_share", [0.2, 0.45])
+    return {
+        "device": "mobile" if rng.random() < ctx.get("mobile", 0.7) else "desktop",
+        "lang": lang,
+        "translate": rng.random() < ctx.get("translate", 0.0),
+        "patience_s": round(scale(patience, effects.get("patience", {}), t)),
+        "read_share": round(min(0.95, scale(rng.uniform(share_lo, share_hi), effects.get("read_share", {}), t)), 2),
+        "speed": round(rng.triangular(r["min"], r["max"], r["mode"])),
+        "speed_unit": r["unit"],
+        "entry": pick(rng, ctx.get("entry", {"home": 1.0})),
+        "stake": ctx.get("stake", "general"),
+    }
+
+
+def build(spec: dict) -> dict:
+    seed = str(spec.get("seed", "persona-validation"))
+    honesty_mix = spec.get("honesty_mix", HONESTY_DEFAULT)
+    gens = spec.get("generations")
+    effects = spec.get("effects", EFFECTS_DEFAULT)
+    reading = spec.get("reading", {})
+    layers = set(spec.get("layers", ["online"]))
+    out: dict[str, list] = {"deep": [], "visitors": []}
+    for kind, prefix in (("deep", "D"), ("visitors", "V")):
+        block = spec.get(kind)
+        if not block:
+            continue
+        roles = block["roles"]
+        total = sum(r["weight"] for r in roles)
+        n = 0
+        for role in roles:
+            count = round(block["count"] * role["weight"] / total)
+            for i in range(count):
+                pid = f"{prefix}{n:04d}"
+                n += 1
+                rng = random.Random(f"{seed}:{kind}:{role['role']}:{i}")
+                t = make_traits(rng, role.get("offsets", {}))
+                hon = pick(rng, honesty_mix) if kind == "deep" else "honest"
+                p = Persona(
+                    id=pid, kind=kind, role=role["role"], title=role.get("title", role["role"]),
+                    sources=role.get("sources", []), traits=t, honesty=hon,
+                    detectable=hon not in UNDETECTABLE,
+                    generation=pick(rng, gens) if gens else None,
+                    context=make_context(rng, role.get("context", {}), t, effects, reading),
+                )
+                if "online" in layers:
+                    p.online = make_online(rng, t)
+                if "risk" in layers:
+                    p.extra["sensation_seeking"] = round(clip(rng.gauss(0.3 * t["E"], 1.0)), 2)
+                if "dark" in layers:  # skewed: most people low (assumption)
+                    p.extra["dark_triad"] = round(clip(rng.gammavariate(1.5, 0.6) - 0.9), 2)
+                if "vitality" in layers:
+                    p.extra["vitality"] = round(clip(rng.gauss(-0.3 * t["N"], 1.0)), 2)
+                if kind == "visitors":
+                    p.goal = pick(rng, role.get("goals", {"browse": 1.0}))
+                d = asdict(p)
+                for rule in role.get("expect", []):
+                    if all(holds(c, d) for c in rule.get("when", [])):
+                        for k in ("must", "must_not"):
+                            d["expect"][k] += rule.get(k, [])
+                out[kind].append(d)
+    out["assumptions"] = {
+        "honesty_mix": honesty_mix, "effects": effects, "online_weights": ONLINE,
+        "note": "Directions come from sources; sizes and mixes are assumptions (references/).",
+    }
+    return out
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("spec", type=Path)
+    ap.add_argument("-o", "--out", type=Path, default=Path("personas.json"))
+    ap.add_argument("--edge", type=Path, help="hand-written edge personas to append (JSON list)")
+    a = ap.parse_args()
+    spec = json.loads(a.spec.read_text(encoding="utf-8"))
+    res = build(spec)
+    if a.edge:
+        res["deep"] += json.loads(a.edge.read_text(encoding="utf-8"))
+    res["sources"] = spec.get("sources", {})
+    a.out.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"deep {len(res['deep'])}  visitors {len(res['visitors'])}  -> {a.out}")
+
+
+if __name__ == "__main__":
+    main()

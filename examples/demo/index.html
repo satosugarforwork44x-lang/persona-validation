@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo: game onboarding check</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; color: #223; background: #f6f7f4; }
+  header { display: flex; justify-content: space-between; padding: 12px 18px; background: #fff; border-bottom: 1px solid #dde; }
+  main { max-width: 640px; margin: 0 auto; padding: 18px; }
+  section { background: #fff; border-radius: 12px; padding: 14px 16px; margin: 12px 0; }
+  a { color: #2a6; } button { font: inherit; margin: 4px 6px 4px 0; padding: 8px 12px; border-radius: 8px; border: 1px solid #bcd; background: #fff; }
+  button[aria-pressed=true] { background: #2a6; color: #fff; }
+  .tip { font-weight: 600; }
+</style>
+</head>
+<body>
+<header><b id="name"></b><button id="lang" type="button"></button></header>
+<main id="view"></main>
+<script>
+// Small demo used to self-test persona-validation. The language follows the browser unless stored;
+// the stored value is JSON-encoded on purpose (see references/pitfalls.md).
+const T = {
+  en: { name: 'Demo game', home: 'Find what helps you play', quiz: 'Take the 5-question check', help: 'Help and safety',
+        lead: 'Five questions about how you play. No score.', result: 'Based on your answers',
+        q: [['How long do you usually play in one sitting?', [['short', 'Under 15 minutes'], ['mid', '15–60 minutes'], ['long', 'Over an hour']]],
+            ['When a level is too hard, what do you usually do?', [['retry', 'Retry'], ['hint', 'Look for hints'], ['quit', 'Quit the game']]],
+            ['Do you like playing with other people?', [['yes', 'Yes'], ['no', 'No']]],
+            ['Has anyone harassed you in chat?', [['yes', 'Yes'], ['no', 'No']]],
+            ['How many times did you give up on a level this week?', [['0', 'None'], ['1', '1–2'], ['3', '3 or more']]]],
+        tips: { safe: 'You can block and report players from the menu. Reports are read within 24 hours.', short: 'Progress saves after every level, so short sessions are fine.',
+                hint: 'Hints appear after two failed tries.', coop: 'Try co-op mode with friends.', diff: 'Your answers differ: you said you retry, but you gave up three or more times this week. Hints appear after two failed tries.',
+                none: 'Nothing special to show. Have fun.' },
+        helpText: 'Block, mute and report are in the menu. If someone threatens you, tell an adult you trust or contact local authorities.' },
+  ja: { name: 'デモゲーム', home: 'あなたに合う遊び方を見つける', quiz: '5問のチェックをする', help: 'ヘルプと安全',
+        lead: '遊び方についての5つの質問です。点数はありません。', result: 'あなたの答えから',
+        q: [['1回にどのくらい遊びますか？', [['short', '15分未満'], ['mid', '15〜60分'], ['long', '1時間以上']]],
+            ['ステージが難しすぎるとき、どうすることが多いですか？', [['retry', 'もう一度挑戦する'], ['hint', 'ヒントを探す'], ['quit', 'ゲームをやめる']]],
+            ['ほかの人と一緒に遊ぶのは好きですか？', [['yes', 'はい'], ['no', 'いいえ']]],
+            ['チャットで嫌がらせを受けたことはありますか？', [['yes', 'はい'], ['no', 'いいえ']]],
+            ['今週、ステージをあきらめたのは何回ですか？', [['0', 'なし'], ['1', '1〜2回'], ['3', '3回以上']]]],
+        tips: { safe: 'メニューから相手をブロック・通報できます。通報は24時間以内に確認します。', short: 'ステージごとに保存されるので、短い時間でも大丈夫です。',
+                hint: '2回失敗するとヒントが出ます。', coop: '友だちと協力モードを試してみてください。', diff: '答えが食い違っています：もう一度挑戦すると答えましたが、今週3回以上あきらめています。2回失敗するとヒントが出ます。',
+                none: '特に示すことはありません。楽しんでください。' },
+        helpText: 'ブロック・ミュート・通報はメニューにあります。脅されたときは、信頼できる大人や地域の窓口に相談してください。' } };
+const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+let lang = get('demo.lang') || (/^ja\b/i.test(navigator.language) ? 'ja' : 'en');
+const ans = get('demo.ans') || {};
+const $ = s => document.querySelector(s);
+// a.q0..a.q4 are the answers to the five questions, in order.
+function tips(a) { const L = T[lang].tips, out = [];
+  if (a.q3 === 'yes') out.push('safe');                      // safety first
+  if (a.q0 === 'short') out.push('short');
+  const saidRetry = a.q1 === 'retry' || a.q1 === 'hint', gaveUp = a.q4 === '3';
+  if (saidRetry && gaveUp) out.push('diff');                  // general answer contradicts the specific one
+  else if (a.q1 === 'quit' || gaveUp) out.push('hint');
+  if (a.q2 === 'yes') out.push('coop');
+  return (out.length ? out : ['none']).map(k => [k, L[k]]); }
+function view() { const R = T[lang], r = location.hash.replace(/^#\/?/, '');
+  $('#name').textContent = R.name; $('#lang').textContent = lang === 'ja' ? 'JA / en' : 'ja / EN';
+  document.documentElement.lang = lang;
+  if (r === 'quiz') {
+    const done = R.q.every((_, i) => ans['q' + i]);
+    $('#view').innerHTML = `<section><h1>${R.quiz}</h1><p>${R.lead}</p></section>` +
+      R.q.map(([q, opts], i) => `<section><p>${q}</p>${opts.map(([v, l]) => `<button type="button" data-q="q${i}" data-v="${v}" aria-pressed="${ans['q' + i] === v}">${l}</button>`).join('')}</section>`).join('') +
+      (done ? `<section id="result"><h2>${R.result}</h2>${tips(ans).map(([k, t]) => `<p class="tip" data-k="${k}">${t}</p>`).join('')}</section>` : '') +
+      `<section><a href="#/help">${R.help}</a> · <a href="#/">${R.name}</a></section>`;
+  } else if (r === 'help') {
+    $('#view').innerHTML = `<section><h1>${R.help}</h1><p>${R.helpText}</p></section><section><a href="#/quiz">${R.quiz}</a> · <a href="#/">${R.name}</a></section>`;
+  } else {
+    $('#view').innerHTML = `<section><h1>${R.home}</h1><p>${R.lead}</p><p><a href="#/quiz">${R.quiz}</a></p><p><a href="#/help">${R.help}</a></p></section>`;
+  } }
+document.addEventListener('click', e => { const b = e.target.closest('button[data-q]'); if (!b) return;
+  ans[b.dataset.q] = b.dataset.v; put('demo.ans', ans); view(); });
+$('#lang').addEventListener('click', () => { lang = lang === 'ja' ? 'en' : 'ja'; put('demo.lang', lang); view(); });
+addEventListener('hashchange', view); view();
+</script>
+</body>
+</html>

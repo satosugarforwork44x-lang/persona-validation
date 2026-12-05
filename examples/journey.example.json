@@ -1,0 +1,11 @@
+{
+ "goals": {
+  "quiz": {"route": "quiz", "scent": ["check", "チェック"]},
+  "help": {"route": "help", "scent": ["help", "safety", "ヘルプ", "安全"]},
+  "browse": null
+ },
+ "lang_routes": {"ja": ["", "quiz", "help"], "en": ["", "quiz", "help"]},
+ "locale_of": {"ja": "ja-JP", "en": "en-US"},
+ "width_of": {"mobile": 390, "desktop": 1280},
+ "assumptions": {}
+}

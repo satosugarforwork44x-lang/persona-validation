@@ -1,0 +1,16 @@
+# Pitfalls learned the hard way
+
+| Pitfall | What happens | Fix |
+|---|---|---|
+| Headless browser locale | Headless Chromium reports `en-US`. A product that picks its language from `navigator.language` renders English, and every text check fails or every reading-time estimate changes. | Create pages with an explicit locale (`browser.new_page(locale='ja-JP')`) and test each language on purpose. |
+| Stored value format | Tests write `localStorage.setItem('lang', 'ja')` while the product reads with `JSON.parse`, so the value is silently ignored. | Write values in the same format the product reads (`JSON.stringify('ja')`). |
+| Random-seed drift | Adding personas to a generator that draws from one random stream reshuffles everyone after them; results move although nothing changed. | Seed each persona from its id (`random.Random(id)`); report sample sizes next to every percentage. |
+| Model lags the product | The simulation still assumes an old behaviour (for example, that foreign visitors read the native-language pages through translation, after the product began choosing the language from the browser). | When a product change alters how users arrive, update the simulation in the same commit. |
+| Loosening expectations | A failing test is "fixed" by weakening the expectation. | Decide whether the product or the persona is wrong; write the decision down. |
+| Personas from real people | A persona copied from the user's own life, family or players leaks identity and biases the test. | Archetypes only; strip names, places, dates and unusual details. |
+| Stereotyped generations | "Gen Z users want X" becomes a test oracle. | Generation sets context; personality varies within it. |
+| Self-report as truth | The persona answers well, so the product "passes". | Keep `truth` separate from `answers`; include liars and the self-deceived. |
+| Only the middle | Generated personas cluster near the mean; edge cases never appear. | Add edge personas by hand (see `persona_schema.md`). |
+| Hidden assumptions | Numbers in a report look like measurements. | Assumptions table first; label estimates as estimates. |
+| One width | A layout that works on desktop overflows on a phone. | Run at 390 px and 1280 px at least; check horizontal overflow. |
+| Content warnings in tests | Text checks fail because sensitive content is collapsed behind a warning, or pass because the warning is missing. | Test both: the warning is closed by default, and the content is right when opened. |

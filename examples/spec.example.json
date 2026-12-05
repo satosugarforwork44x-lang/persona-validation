@@ -1,0 +1,492 @@
+{
+ "seed": "demo-2026",
+ "sources": {
+  "S01": "Seidman 2013 (n=184): extraversion and more frequent communication on social media",
+  "S02": "Zuckerman & Kuhlman 2000 (n=260): risk-taking and impulsive sensation seeking",
+  "S03": "Ryan & Frederick 1997: subjective vitality and energy",
+  "A01": "Demo assumption: role shares and contexts are invented for this example"
+ },
+ "layers": [
+  "online",
+  "risk",
+  "vitality",
+  "dark"
+ ],
+ "generations": {
+  "1995-2010": 0.5,
+  "1981-1994": 0.3,
+  "1965-1980": 0.2
+ },
+ "reading": {
+  "ja": {
+   "unit": "chars",
+   "min": 300,
+   "mode": 653,
+   "max": 1200
+  },
+  "en": {
+   "unit": "words",
+   "min": 150,
+   "mode": 238,
+   "max": 400
+  }
+ },
+ "deep": {
+  "count": 120,
+  "roles": [
+   {
+    "role": "casual",
+    "title": "Plays a few minutes on the train",
+    "weight": 0.4,
+    "offsets": {
+     "C": -0.2
+    },
+    "sources": [
+     "A01",
+     "S03"
+    ],
+    "context": {
+     "mobile": 0.9,
+     "lang": {
+      "ja": 0.6,
+      "en": 0.4
+     },
+     "patience_s": [
+      120,
+      600
+     ]
+    },
+    "expect": [
+     {
+      "when": [
+       {
+        "field": "online.communicates",
+        "op": ">",
+        "value": 0.75
+       }
+      ],
+      "must": [
+       "[safe]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "in",
+        "value": [
+         "honest",
+         "self_blame"
+        ]
+       }
+      ],
+      "must": [
+       "[hint]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "==",
+        "value": "inconsistent_liar"
+       }
+      ],
+      "must": [
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "in",
+        "value": [
+         "consistent_liar",
+         "social_desirable",
+         "self_deceived"
+        ]
+       }
+      ],
+      "must_not": [
+       "[hint]",
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": ">=",
+        "value": -0.3
+       }
+      ],
+      "must_not": [
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "online.communicates",
+        "op": ">",
+        "value": 0.5
+       }
+      ],
+      "must": [
+       "[coop]"
+      ]
+     }
+    ]
+   },
+   {
+    "role": "competitive",
+    "title": "Chases high scores, takes risks",
+    "weight": 0.3,
+    "offsets": {
+     "C": 0.4
+    },
+    "sources": [
+     "A01",
+     "S02"
+    ],
+    "context": {
+     "mobile": 0.5,
+     "lang": {
+      "ja": 0.6,
+      "en": 0.4
+     },
+     "patience_s": [
+      300,
+      1200
+     ]
+    },
+    "expect": [
+     {
+      "when": [
+       {
+        "field": "online.communicates",
+        "op": ">",
+        "value": 0.75
+       }
+      ],
+      "must": [
+       "[safe]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "in",
+        "value": [
+         "honest",
+         "self_blame"
+        ]
+       }
+      ],
+      "must": [
+       "[hint]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "==",
+        "value": "inconsistent_liar"
+       }
+      ],
+      "must": [
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "in",
+        "value": [
+         "consistent_liar",
+         "social_desirable",
+         "self_deceived"
+        ]
+       }
+      ],
+      "must_not": [
+       "[hint]",
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": ">=",
+        "value": -0.3
+       }
+      ],
+      "must_not": [
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "online.communicates",
+        "op": ">",
+        "value": 0.5
+       }
+      ],
+      "must": [
+       "[coop]"
+      ]
+     }
+    ]
+   },
+   {
+    "role": "social",
+    "title": "Plays to be with friends",
+    "weight": 0.3,
+    "offsets": {
+     "E": 0.6,
+     "A": 0.4
+    },
+    "sources": [
+     "A01",
+     "S01"
+    ],
+    "context": {
+     "mobile": 0.8,
+     "lang": {
+      "ja": 0.6,
+      "en": 0.4
+     },
+     "patience_s": [
+      180,
+      900
+     ]
+    },
+    "expect": [
+     {
+      "when": [
+       {
+        "field": "online.communicates",
+        "op": ">",
+        "value": 0.75
+       }
+      ],
+      "must": [
+       "[safe]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "in",
+        "value": [
+         "honest",
+         "self_blame"
+        ]
+       }
+      ],
+      "must": [
+       "[hint]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "==",
+        "value": "inconsistent_liar"
+       }
+      ],
+      "must": [
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": "<",
+        "value": -0.3
+       },
+       {
+        "field": "honesty",
+        "op": "in",
+        "value": [
+         "consistent_liar",
+         "social_desirable",
+         "self_deceived"
+        ]
+       }
+      ],
+      "must_not": [
+       "[hint]",
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "traits.C",
+        "op": ">=",
+        "value": -0.3
+       }
+      ],
+      "must_not": [
+       "[diff]"
+      ]
+     },
+     {
+      "when": [
+       {
+        "field": "online.communicates",
+        "op": ">",
+        "value": 0.5
+       }
+      ],
+      "must": [
+       "[coop]"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "visitors": {
+  "count": 80,
+  "roles": [
+   {
+    "role": "curious",
+    "title": "Saw a post, wants to see what it is",
+    "weight": 0.5,
+    "goals": {
+     "quiz": 0.6,
+     "browse": 0.4
+    },
+    "context": {
+     "mobile": 0.85,
+     "lang": {
+      "ja": 0.5,
+      "en": 0.4,
+      "de": 0.1
+     },
+     "translate": 0.3,
+     "patience_s": [
+      20,
+      180
+     ],
+     "read_share": [
+      0.2,
+      0.4
+     ],
+     "entry": {
+      "home": 0.7,
+      "link": 0.3
+     },
+     "stake": "general"
+    }
+   },
+   {
+    "role": "worried",
+    "title": "Was harassed in chat, looks for help",
+    "weight": 0.3,
+    "goals": {
+     "help": 1.0
+    },
+    "context": {
+     "mobile": 0.9,
+     "lang": {
+      "ja": 0.6,
+      "en": 0.4
+     },
+     "patience_s": [
+      60,
+      300
+     ],
+     "read_share": [
+      0.3,
+      0.5
+     ],
+     "entry": {
+      "home": 0.6,
+      "search": 0.4
+     },
+     "stake": "stake"
+    }
+   },
+   {
+    "role": "parent",
+    "title": "Checks the game for a child",
+    "weight": 0.2,
+    "goals": {
+     "help": 0.7,
+     "quiz": 0.3
+    },
+    "context": {
+     "mobile": 0.6,
+     "lang": {
+      "ja": 0.7,
+      "en": 0.3
+     },
+     "patience_s": [
+      60,
+      400
+     ],
+     "read_share": [
+      0.3,
+      0.5
+     ],
+     "entry": {
+      "home": 1.0
+     },
+     "stake": "stake"
+    }
+   }
+  ]
+ }
+}
