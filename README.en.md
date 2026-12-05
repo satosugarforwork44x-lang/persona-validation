@@ -1,0 +1,70 @@
+# persona-validation
+
+[日本語](README.md) · **English** · [Deutsch](README.de.md)
+
+A skill for building many realistic, source-grounded personas and using them to test a web app, questionnaire, game or online service before real users see it.
+
+## What it does
+
+| Step | Contents |
+|---|---|
+| Build personas | Role and goal, personality (Big Five as continuous values), honesty (six styles), online self-presentation, generation, culture and language, device, patience, reading speed |
+| Write expectations first | What each person must get, what must not appear, and whether the product can detect their bias |
+| Run them through the real product | Playwright answers as each persona and checks the expectations (phone and desktop widths) |
+| Estimate journeys | Time on page, drop-out and goal reach, by Monte Carlo with sourced assumptions |
+| Report | Assumptions table first; estimates are labelled as estimates |
+
+## Principles
+
+- Personas are **people for testing**, not marketing portraits.
+- Keep the "actual situation" separate from the "answers". This shows whether the product can detect consistent lying or self-deception.
+- Every number has a source; anything without one is labelled an assumption.
+- Never base a persona on a real person (yourself, your family, colleagues, customers or players).
+- Treat personality as continuous dimensions, not types such as MBTI. Treat generation as context, not a stereotype.
+
+## Usage
+
+To use it as a skill, add this repository folder to Claude as a skill (`SKILL.md` is the entry point).
+
+To use only the scripts:
+
+```bash
+pip install playwright && playwright install chromium
+cd examples && ./selftest.sh        # run everything on the demo (reports in /tmp/pv-selftest)
+```
+
+For your own product:
+
+1. Pick the closest product type in `examples/presets/` and write `spec.json` (roles, shares, personality offsets, languages, expectations).
+2. `python3 scripts/make_personas.py spec.json --edge edge.json -o personas.json`
+3. Write an `adapter.py` for your product (`examples/adapter_demo.py` is the model).
+4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
+5. `python3 scripts/measure_pages.py --base URL --routes "" page1 page2 --locale ja-JP --locale en-US -o pages.json`
+6. `python3 scripts/journey_sim.py personas.json pages.json journey.json -o JOURNEY.md`
+
+## Contents
+
+| Path | Contents |
+|---|---|
+| `SKILL.md` | Procedure and rules |
+| `references/persona_schema.md` | Persona fields; edge personas to write by hand |
+| `references/personality.md` | Big Five, sensation seeking, Dark Triad, motives, vitality |
+| `references/honesty.md` | Six honesty styles and what they mean for product design |
+| `references/online.md` | Online self-presentation, generation, culture and language |
+| `references/domains.md` | Starting points by product type (questionnaires, content sites, signup and onboarding, shops, social networks, games, learning, public help services) |
+| `references/assumptions.md` | Behaviour assumptions and sources |
+| `references/pitfalls.md` | Common traps (headless browser locale, stored value formats, random-seed drift and more) |
+| `references/bibliography.md` | Bibliography (PDFs not included, for copyright reasons) |
+| `examples/presets/` | Spec templates for the eight product types above |
+| `examples/` | A small demo for self-testing (a game check page, only because it is short), spec, adapter, edge personas |
+| `scripts/` | Generation, running, measuring and estimating (Python; generation and estimating use the standard library only) |
+
+## Limits
+
+- Personas do not replace real users. Data-based personas are more trustworthy than assumption-based ones.
+- People who answer consistently in their own favour, or who are unaware of their own behaviour, cannot be detected by self-report alone.
+- Converting personality into behaviour is an assumption unless a source gives the size of the effect.
+
+## License
+
+MIT (see `LICENSE`). Papers listed in `references/bibliography.md` are not included.

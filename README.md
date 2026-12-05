@@ -1,8 +1,8 @@
 # persona-validation
 
-出典にもとづく、リアルな人物像（ペルソナ）を大量に作り、Web アプリ・アンケート・ゲーム・オンラインサービスを、実際の利用者に出す前に確かめるためのスキルです。
+**日本語** · [English](README.en.md) · [Deutsch](README.de.md)
 
-Build many realistic, source-grounded personas and use them to test a web app, questionnaire, game or online service before real users see it. English summary below.
+出典にもとづく、リアルな人物像（ペルソナ）を大量に作り、Web アプリ・アンケート・ゲーム・オンラインサービスを、実際の利用者に出す前に確かめるためのスキルです。
 
 ## できること
 
@@ -65,17 +65,6 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 - 一貫して自分に有利に答える人、自覚のない人は、自己申告だけでは見抜けません。
 - 性格から行動への換算は、出典が大きさを示していない限り「仮定」です。
 
-## English summary
+## ライセンス
 
-A skill (start at `SKILL.md`) and a small toolkit:
-
-- `make_personas.py` generates deep users and visitors from a JSON spec: role, Big Five (continuous), six honesty styles, online self-presentation, generation, language and auto-translation, device, patience, reading speed and share. Each persona is seeded from its id.
-- `run_personas.py` drives the real product through a small adapter and checks each persona's expectations at phone and desktop widths.
-- `measure_pages.py` and `journey_sim.py` estimate time, drop-out and goal reach, with the assumptions table first.
-- `references/` explains every layer with sources; numbers without a source are labelled as assumptions.
-
-Never base a persona on an identifiable real person. Personas are test fixtures, not a substitute for real users.
-
-## License
-
-MIT (see `LICENSE`). Papers listed in `references/bibliography.md` are not included.
+MIT（`LICENSE` を参照）。`references/bibliography.md` に挙げた論文は含みません。
