@@ -14,6 +14,7 @@ import argparse
 import json
 import math
 import random
+import re
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -39,20 +40,21 @@ COLLECT = r"""(TARGETS) => {
     for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e);
       if (s.display === 'none' || s.visibility === 'hidden' || parseFloat(s.opacity) === 0) return null; }
     return r; };
-  const back = el => { const layers = []; let opacity = 1;
+  const back = el => { const layers = []; let opacity = 1, grad = null, approx = false;
     for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); opacity *= parseFloat(s.opacity);
-      if (s.backgroundImage && s.backgroundImage !== 'none' && !/gradient/.test(s.backgroundImage) && layers.length === 0) return {img: true, opacity};
-      const g = /gradient/.test(s.backgroundImage || '') ? rgba((s.backgroundImage.match(/rgba?\([^)]+\)/) || [])[0]) : null;
-      const c = rgba(s.backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; }
-      if (g) { layers.push([g[0], g[1], g[2], 1]); break; } }
-    return {layers, opacity}; };
+      const bi = s.backgroundImage || 'none', c = rgba(s.backgroundColor);
+      if (/gradient/.test(bi)) { const st = (bi.match(/rgba?\([^)]+\)/g) || []).map(rgba).filter(x => x && x[3] > 0);
+        if (!grad && st.length) grad = st; }
+      else if (bi !== 'none') { if (!(c && c[3] > 0)) return {img: true, opacity}; approx = true; }
+      if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } }
+    return {layers, opacity, grad, approx}; };
   const texts = [];
   for (const el of document.body.querySelectorAll('*')) {
     if (['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEMPLATE'].includes(el.tagName)) continue;
     const own = [...el.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').replace(/\s+/g, ' ').trim();
     if (!own) continue; const r = visible(el); if (!r) continue;
     const s = getComputedStyle(el), b = back(el);
-    texts.push({t: own.slice(0, 40), color: rgba(s.color), bg: b.layers || null, img: !!b.img, op: b.opacity,
+    texts.push({t: own.slice(0, 40), color: rgba(s.color), bg: b.layers || null, img: !!b.img, op: b.opacity, grad: b.grad || null, approx: !!b.approx,
       size: parseFloat(s.fontSize), weight: parseInt(s.fontWeight) || 400, x: r.left, y: r.top + scrollY, w: r.width, h: r.height});
   }
   const targets = [];
@@ -105,8 +107,13 @@ def text_ratio(t: dict, cvd: str = "none") -> float | None:
     bg = [255, 255, 255, 1]
     for layer in reversed(t["bg"] or []):
         bg = blend(layer, bg)
-    fg = blend(t["color"][:3] + [t["color"][3] * t["op"]], bg)
-    return ratio(fg, bg, cvd)
+    worst = None
+    for stop in [None] + (t.get("grad") or []):  # a gradient behind text: check the base and every stop
+        b = blend(stop, bg) if stop else bg
+        fg = blend(t["color"][:3] + [t["color"][3] * t["op"]], b)
+        r = ratio(fg, b, cvd)
+        worst = r if worst is None else min(worst, r)
+    return worst
 
 
 def large(t: dict) -> bool:
@@ -144,7 +151,12 @@ def condition(p: dict, fixed: int | None) -> tuple[int, bool]:
 def render(screens: list[dict], conds: set, cfg: dict) -> dict:
     from playwright.sync_api import sync_playwright
     res = {}
-    css = Path(cfg["inject_css"]).read_text(encoding="utf-8") if cfg.get("inject_css") else ""
+    def load_css(p):
+        if not p:
+            return ""
+        p = Path(p)
+        return re.sub(r"url\(['\"]?(?!data:|file:|https?:)([^'\")]+)['\"]?\)",
+                      lambda m: f"url('{(p.parent / m.group(1)).resolve().as_uri()}')", p.read_text(encoding="utf-8"))
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         for sc in screens:
@@ -160,8 +172,10 @@ def render(screens: list[dict], conds: set, cfg: dict) -> dict:
                                         ").forEach(([k,v])=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}})")
                 page = ctx.new_page()
                 page.goto(url)
+                css = load_css(sc.get("inject_css", cfg.get("inject_css")))
                 if css:
                     page.add_style_tag(content=css)
+                page.evaluate("document.fonts ? document.fonts.ready.then(()=>1) : 1")
                 page.wait_for_timeout(sc.get("wait_ms", 400))
                 res[(sc["name"], w, rm)] = page.evaluate(COLLECT, TARGETS)
                 ctx.close()
@@ -242,8 +256,9 @@ def main() -> None:
     a = ap.parse_args()
     cfg = json.loads(a.config.read_text(encoding="utf-8"))
     base = Path(a.config).resolve().parent
-    if cfg.get("inject_css"):
-        cfg["inject_css"] = str((base / cfg["inject_css"]).resolve())
+    for o in [cfg, *cfg["screens"]]:
+        if o.get("inject_css"):
+            o["inject_css"] = str((base / o["inject_css"]).resolve())
     goals = cfg.get("goals", {})
     if cfg.get("journey"):
         goals = {**{k: v for k, v in json.loads((base / cfg["journey"]).read_text(encoding="utf-8"))["goals"].items() if v}, **goals}
