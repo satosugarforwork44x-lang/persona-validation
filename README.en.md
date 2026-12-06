@@ -4,6 +4,8 @@
 
 A skill for building many realistic, source-grounded personas and using them to test a web app, questionnaire, game or online service before real users see it.
 
+Sister skills: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) (design personas from research), [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech) (technical tools), [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz) (business cases).
+
 ## What it does
 
 | Step | Contents |
@@ -26,6 +28,8 @@ A skill for building many realistic, source-grounded personas and using them to 
 - Treat personality as continuous dimensions, not types such as MBTI. Treat generation as context, not a stereotype.
 
 ## Usage
+
+To build roles from user research, make design personas with [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) first and export them with `export_spec.py --target validation`. Make each goal's check a marker the adapter reads from the screen the persona is on (`references/persona_schema.md`, "Adapter markers").
 
 To use it as a skill, add this repository folder to Claude as a skill (`SKILL.md` is the entry point).
 

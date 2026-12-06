@@ -4,6 +4,8 @@
 
 Ein Skill, mit dem man viele realistische, quellenbasierte Personas erstellt und damit eine Web-App, einen Fragebogen, ein Spiel oder einen Online-Dienst prüft, bevor echte Nutzerinnen und Nutzer ihn sehen.
 
+Schwester-Skills: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) (Design-Personas aus Nutzerforschung), [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech) (technische Werkzeuge), [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz) (Business Cases).
+
 ## Was er macht
 
 | Schritt | Inhalt |
@@ -26,6 +28,8 @@ Ein Skill, mit dem man viele realistische, quellenbasierte Personas erstellt und
 - Persönlichkeit wird als kontinuierliche Dimensionen behandelt, nicht als Typen wie MBTI. Generation ist Kontext, kein Stereotyp.
 
 ## Verwendung
+
+Um Rollen aus Nutzerforschung zu bilden, zuerst Design-Personas mit [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) erstellen und mit `export_spec.py --target validation` exportieren. Jede Zielprüfung muss ein Marker sein, den der Adapter auf dem aktuellen Bildschirm der Persona ausliest (`references/persona_schema.md`, „Adapter markers“).
 
 Als Skill: Diesen Repository-Ordner in Claude als Skill hinzufügen (`SKILL.md` ist der Einstieg).
 

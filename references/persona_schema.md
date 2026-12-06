@@ -63,3 +63,9 @@ The generator samples the middle of the distribution. Always add these by hand w
 ## Expectations
 
 Write expectations as checks a script can run: text that must appear, text that must not appear, a route that must be reachable within N steps, a result category. Each expectation names the source or rule it comes from. If a check fails, decide whether the product or the expectation is wrong, and record the decision.
+
+## Adapter markers
+
+`run_personas.py` checks that every string in `expect.must` appears in the text the adapter returns and that none in `expect.must_not` does. Write expectations as markers the adapter emits, such as `[result]`, `[error]`, `[consent-shown]`: a marker means one observable fact on the screen the persona is on, found by selector, never by searching the whole page for a word. A help link, a footer or a badge can contain the same word and turn a failure into a false pass (see `pitfalls.md`; the same trap is documented in persona-tech and persona-builder `references/handoff.md`).
+
+Personas exported from persona-builder carry one check per goal (`goals[].check`, merged into `expect.must`); each check must be a marker your adapter can emit, or the goal is never tested.

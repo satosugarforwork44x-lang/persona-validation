@@ -4,6 +4,8 @@
 
 出典にもとづく、リアルな人物像（ペルソナ）を大量に作り、Web アプリ・アンケート・ゲーム・オンラインサービスを、実際の利用者に出す前に確かめるためのスキルです。
 
+姉妹スキル：[persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder)（調査から設計用の人物像を作る）、[persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech)（技術系の道具）、[persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz)（事業の案件）。
+
 ## できること
 
 | やること | 中身 |
@@ -26,6 +28,8 @@
 - 性格はタイプ（MBTI など）ではなく、連続した軸で扱います。世代はステレオタイプではなく、文脈として扱います。
 
 ## 使い方
+
+調査データから役割を作るときは、先に [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) で設計用の人物像を作り、`export_spec.py --target validation` で spec に書き出せます。目的ごとの確認マーカーは、アダプタが今いる画面から読み取れる形にしておきます（`references/persona_schema.md` の「Adapter markers」）。
 
 スキルとして使う場合は、このリポジトリのフォルダをそのまま Claude のスキルとして追加します（`SKILL.md` が入口です）。
 
