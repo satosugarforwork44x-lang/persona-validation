@@ -37,6 +37,7 @@ Nur die Skripte:
 
 ```bash
 pip install playwright && playwright install chromium
+python3 scripts/check_docs.py      # README und SKILL stimmen mit dem Repository überein (Pfade, Anzahlen)
 cd examples && ./selftest.sh        # alles an der Demo ausführen (Berichte in /tmp/pv-selftest)
 ```
 

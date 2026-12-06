@@ -37,6 +37,7 @@ To use only the scripts:
 
 ```bash
 pip install playwright && playwright install chromium
+python3 scripts/check_docs.py      # README and SKILL match the repository (paths, counts)
 cd examples && ./selftest.sh        # run everything on the demo (reports in /tmp/pv-selftest)
 ```
 

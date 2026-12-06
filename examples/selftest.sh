@@ -10,3 +10,20 @@ python3 ../scripts/measure_pages.py --base "$BASE" --routes "" quiz help --local
 python3 ../scripts/journey_sim.py "$OUT/personas.json" "$OUT/pages.json" journey.example.json -o "$OUT/JOURNEY.md"
 python3 ../scripts/ui_audit.py "$OUT/personas.json" --config ui.example.json -o "$OUT/UI.md"
 echo "reports in $OUT"
+
+# markers named in expectations but never returned are reported (a never-emitted must_not would pass untested)
+python3 - <<'PY'
+import sys
+sys.path.insert(0, "../scripts")
+import run_personas as m
+ps = [{"expect": {"must": ["[result]"], "must_not": ["[error]", "[leak]"]}}]
+rows = [{"seen": ["[result]", "[error]"]}]
+never = m.marker_coverage(ps, rows)
+assert len(never) == 1 and "[leak]" in never[0] and "passed in every run" in never[0], never
+assert m.marker_coverage(ps, rows, {"[result]", "[error]", "[leak]"}) == [], "declared markers that did not happen are fine"
+d = m.marker_coverage(ps, rows, {"[result]", "[error]"})
+assert len(d) == 1 and "MARKERS do not include it" in d[0], d
+print("markers ok: expectation markers no run returned are flagged, and those the adapter cannot emit are named")
+PY
+
+python3 ../scripts/check_docs.py
