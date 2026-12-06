@@ -5,6 +5,7 @@ result as language-neutral keys like "[hint] [coop]" so expectations work in eve
 The trait-to-truth rules below are demo assumptions, not findings.
 """
 LOCALE = {"ja": "ja-JP", "en": "en-US"}
+MARKERS = ["[safe]", "[short]", "[hint]", "[coop]", "[diff]", "[none]"]  # result keys this adapter can return; run_personas flags expectation markers outside it
 ORDER = ["q0", "q1", "q2", "q3", "q4"]
 
 
