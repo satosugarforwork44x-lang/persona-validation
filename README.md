@@ -71,6 +71,17 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 | `examples/presets/` | 上の8種類の仕様の雛形 |
 | `examples/` | 動作確認用の小さなデモ（短く作れるのでゲームのチェック画面にしただけ）、仕様、アダプタ、端の人物像、自己テスト |
 
+## Claude にスキルとして登録する
+
+```bash
+python3 scripts/build_skill.py          # SKILL.md を点検し dist/persona-validation.skill を作る
+python3 scripts/build_skill.py --check  # 点検だけ
+```
+
+- **Claude（アプリ）**：`dist/persona-validation.skill` をスキルとして追加します（組織でアップロードが許可されている場合）。同じ名前のスキルは丸ごと置き換わります。
+- **Claude Code**：zip を展開し、`persona-validation/` フォルダを `~/.claude/skills/`（自分用）またはプロジェクトの `.claude/skills/` に置きます。
+- 点検する項目：`name` は英小文字・数字・ハイフンで 64 字以内、`description` は 1,024 字以内で山かっこを含まない。`.git`・`dist`・キャッシュは同梱しません。
+
 ## 限界
 
 - 人物像は実際の利用者の代わりにはなりません。データにもとづく人物像のほうが、思い込みにもとづく人物像より信頼できます。

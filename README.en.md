@@ -71,6 +71,17 @@ For your own product:
 | `examples/` | A small demo for self-testing (a game check page, only because it is short), spec, adapter, edge personas |
 | `scripts/` | Generation, running, measuring and estimating (Python; generation and estimating use the standard library only) |
 
+## Install as a Claude skill
+
+```bash
+python3 scripts/build_skill.py          # checks SKILL.md and writes dist/persona-validation.skill
+python3 scripts/build_skill.py --check  # check only
+```
+
+- **Claude (app)**: add `dist/persona-validation.skill` as a skill, where your organisation allows uploads. A skill with the same name is replaced as a whole.
+- **Claude Code**: unzip it and put the `persona-validation/` folder in `~/.claude/skills/` (personal) or a project's `.claude/skills/`.
+- Checked: `name` in lowercase letters, digits and hyphens, at most 64 characters; `description` at most 1,024 characters, no angle brackets. `.git`, `dist` and caches are left out.
+
 ## Limits
 
 - Personas do not replace real users. Data-based personas are more trustworthy than assumption-based ones.

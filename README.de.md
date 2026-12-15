@@ -71,6 +71,17 @@ Für das eigene Produkt:
 | `examples/` | Kleine Demo zum Selbsttest (eine Spiel-Checkseite, nur weil sie kurz ist), Spezifikation, Adapter, Rand-Personas |
 | `scripts/` | Erzeugen, Durchspielen, Messen und Schätzen (Python; Erzeugen und Schätzen nur mit der Standardbibliothek) |
 
+## Als Claude-Skill installieren
+
+```bash
+python3 scripts/build_skill.py          # prüft SKILL.md und schreibt dist/persona-validation.skill
+python3 scripts/build_skill.py --check  # nur prüfen
+```
+
+- **Claude (App)**: `dist/persona-validation.skill` als Skill hinzufügen, sofern Ihre Organisation Uploads erlaubt. Ein Skill gleichen Namens wird vollständig ersetzt.
+- **Claude Code**: entpacken und den Ordner `persona-validation/` nach `~/.claude/skills/` (persönlich) oder in `.claude/skills/` eines Projekts legen.
+- Geprüft wird: `name` aus Kleinbuchstaben, Ziffern und Bindestrichen, höchstens 64 Zeichen; `description` höchstens 1.024 Zeichen, ohne spitze Klammern. `.git`, `dist` und Caches werden nicht gepackt.
+
 ## Grenzen
 
 - Personas ersetzen keine echten Nutzerinnen und Nutzer. Datenbasierte Personas sind verlässlicher als annahmenbasierte.

@@ -71,3 +71,7 @@ Track these as a task list.
 - `examples/presets/` — starter specs for eight product types, each with an example `profile`.
 - `examples/` — a small bilingual demo (a game check page, chosen only because it is short), its spec, adapter and edge personas, used to self-test the scripts.
 - `references/` — schema, personality, honesty, online and generation, product types, assumptions with sources, pitfalls, bibliography.
+
+## Packaging
+
+`scripts/build_skill.py` checks this file's front matter against Claude's skill limits and writes `dist/persona-validation.skill` for upload; `--check` validates only.
