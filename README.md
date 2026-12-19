@@ -37,6 +37,7 @@
 
 ```bash
 pip install playwright && playwright install chromium
+python3 scripts/check_docs.py      # README・SKILL と実物（パス・件数）の一致を確認
 cd examples && ./selftest.sh        # デモで一通り動かす（レポートは /tmp/pv-selftest）
 ```
 

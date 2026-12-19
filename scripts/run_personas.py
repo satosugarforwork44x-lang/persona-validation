@@ -26,6 +26,7 @@ import asyncio
 import collections
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,6 +37,30 @@ def load_adapter(path: Path):
     spec.loader.exec_module(mod)
     return mod
 
+
+
+MARKER = re.compile(r"\[[^\[\]\s]+\]")
+
+
+def marker_coverage(personas: list[dict], rows: list[dict], emits: set | None = None) -> list[str]:
+    """Markers named in expectations that no run ever returned. A `must` marker the adapter never emits fails every
+    run for the wrong reason; a `must_not` marker it never emits passes every run without being tested
+    (references/persona_schema.md, "Adapter markers"). A marker the adapter declares in MARKERS but no run returned
+    is noted only for `must_not` when the adapter declares nothing: then nobody knows whether it can appear."""
+    seen = {m for r in rows for m in r.get("seen", [])}
+    out = []
+    for kind in ("must", "must_not"):
+        named = {m for p in personas for s in (p.get("expect") or {}).get(kind, []) for m in MARKER.findall(s)}
+        for m in sorted(named - seen):
+            if emits and m in emits:
+                continue  # declared by the adapter: absent because it did not happen, not because it cannot be seen
+            if emits is not None and m not in emits:
+                note = " — the adapter's MARKERS do not include it: " + ("every run fails on it" if kind == "must" else "it passes without being tested")
+            else:
+                note = (" — every run fails on it; does the adapter emit it?" if kind == "must"
+                        else " — passed in every run; check once (e.g. with a deliberate bad input) that the adapter can emit it, or declare MARKERS")
+            out.append(f"`{m}` ({kind}): never returned by any run{note}")
+    return out
 
 async def run_one(page, ps: dict, adapter, base: str, w: int, errors: list[str]) -> dict:
     errors.clear()
@@ -50,7 +75,7 @@ async def run_one(page, ps: dict, adapter, base: str, w: int, errors: list[str])
     exp = ps.get("expect", {})
     missing = [s for s in exp.get("must", []) if s not in text]
     present = [s for s in exp.get("must_not", []) if s in text]
-    return {"id": ps["id"], "role": ps["role"], "honesty": ps.get("honesty"), "width": w,
+    return {"id": ps["id"], "role": ps["role"], "seen": sorted(set(MARKER.findall(text))), "honesty": ps.get("honesty"), "width": w,
             "ok": not (missing or present or errors or overflow > 1), "missing": missing, "present": present,
             "errors": list(errors), "overflow": overflow, "detectable": ps.get("detectable", True)}
 
@@ -93,7 +118,7 @@ def honesty_effect(personas: list[dict], adapter) -> str | None:
     return None
 
 
-def report(rows: list[dict], path: Path, warning: str | None = None) -> int:
+def report(rows: list[dict], path: Path, warning: str | None = None, never: list[str] | None = None) -> int:
     fails = [r for r in rows if not r["ok"]]
     L = ["# Persona run", "", f"{len(rows)} runs, {len(fails)} failed.", ""] + ([f"> **Warning:** {warning}", ""] if warning else []) + [
          "| Role | Runs | Passed |", "|---|---|---|"]
@@ -108,6 +133,8 @@ def report(rows: list[dict], path: Path, warning: str | None = None) -> int:
         byh[r["honesty"]].append(r)
     for h, rs in sorted(byh.items(), key=lambda x: str(x[0])):
         L.append(f"| {h} | {len(rs)} | {sum(r['ok'] for r in rs)} | {'no' if not rs[0]['detectable'] else 'yes'} |")
+    if never:
+        L += ["", "## Expectation markers never returned", ""] + [f"- {n}" for n in never]
     L += ["", "## Failures", "", "Decide for each: is the product wrong, or the expectation? Record the decision.", ""]
     for r in fails[:200]:
         L.append(f"- {r['id']} ({r['role']}, {r['width']}px): missing {r['missing']} present {r['present']} errors {r['errors']} overflow {r['overflow']}")
@@ -133,7 +160,10 @@ def main() -> None:
     warning = honesty_effect(personas, adapter)
     if warning:
         print("warning:", warning)
-    sys.exit(report(rows, a.out, warning))
+    never = marker_coverage(personas, rows, set(getattr(adapter, "MARKERS", [])) or None)
+    for n in never:
+        print("warning: marker", n)
+    sys.exit(report(rows, a.out, warning, never))
 
 
 if __name__ == "__main__":
