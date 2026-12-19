@@ -1,6 +1,6 @@
 ---
 name: persona-validation
-description: Build realistic, source-grounded personas (personality, honesty, online self-presentation, generation, device, language, vision, one-handed use, stress) and use them to test a web app, questionnaire, game or online service before real users see it. Use when asked to create personas, simulate users, check whether users reach a goal or drop out, validate a diagnostic or quiz with synthetic people, or check screens and design mock-ups for UI/UX problems (contrast, colour vision, target size, zoom, first screen).
+description: 現実に近い利用者のペルソナ（性格、正直さ、ネット上での見せ方、世代、端末、言語、視力、片手操作、ストレス）を多数つくり、Webアプリ、ゲーム、アンケート、診断、オンラインサービスを公開前に試すスキル。利用者が目的を果たせるか、どこで離脱するか、診断やクイズの結果が妥当か、画面やデザイン案が見やすく押しやすいか（文字の濃さ、色覚、ボタンの大きさ、拡大、最初の画面）を調べる。利用者の視点での検証、使い勝手の確認、離脱の原因調べ、UI・UXの点検を頼まれたときに使う。Simulate source-grounded users to test a web app, game, questionnaire or online service before release, find where they drop out, validate a diagnostic or quiz, or check screens for UI/UX problems.
 ---
 
 # Persona validation
