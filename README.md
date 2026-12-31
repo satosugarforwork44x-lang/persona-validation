@@ -46,7 +46,7 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 1. `examples/presets/` から近い種類を選び、`spec.json` を書く（立場・割合・性格の偏り・言語・期待）
 2. `python3 scripts/make_personas.py spec.json --edge edge.json -o personas.json`
 3. 製品に合わせて `adapter.py` を書く（`examples/adapter_demo.py` が見本）
-4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
+4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`（`--control` を付けてもう一度回すと、製品をわざと壊し、期待が誤りに気づけるかを確かめられる）
 5. `python3 scripts/measure_pages.py --base URL --routes "" page1 page2 --locale ja-JP --locale en-US -o pages.json`
 6. `python3 scripts/journey_sim.py personas.json pages.json journey.json -o JOURNEY.md`
 7. `python3 scripts/ui_audit.py personas.json --config ui.json -o UI.md`（既存の人物像ファイルにも使える）
@@ -65,6 +65,7 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 | `references/misuse.md` | 悪用する人の人物像と、製品自身のダークパターン |
 | `references/ui.md` | UI の層：見る・触る・注意・読む・信頼。基準と出典 |
 | `references/assumptions.md` | 行動の仮定と出典 |
+| `references/verification.md` | 検証そのものの確かめ方（先に予想を書く、わざと壊す、手で確かめ直す、代わりに決めたことを出す） |
 | `references/pitfalls.md` | つまずきやすい点（ヘッドレスブラウザの言語、保存値の形式、乱数のずれなど） |
 | `references/bibliography.md` | 文献一覧（PDF は著作権のため含めない） |
 | `scripts/` | 生成・実行・計測・見積もり（Python。生成と見積もりは標準ライブラリのみ） |

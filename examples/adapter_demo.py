@@ -40,6 +40,15 @@ async def setup(page, persona, base):
     await page.evaluate("localStorage.clear()")
 
 
+FAULTS = ["shows no tips", "shows every tip"]
+
+
+async def sabotage(page, persona, base, fault):
+    """For run_personas.py --control: the quiz ignores the answers, in this page only."""
+    await page.evaluate("""fault => { tips = () => Object.entries(T[lang].tips)
+        .filter(([k]) => (k === 'none') === (fault === 'shows no tips')); }""", fault)
+
+
 async def run(page, persona, base):
     a = answers(persona)
     await page.goto(base + "quiz")

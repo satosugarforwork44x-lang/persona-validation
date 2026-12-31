@@ -46,7 +46,7 @@ Für das eigene Produkt:
 1. Den passenden Produkttyp in `examples/presets/` wählen und `spec.json` schreiben (Rollen, Anteile, Persönlichkeitsverschiebungen, Sprachen, Erwartungen).
 2. `python3 scripts/make_personas.py spec.json --edge edge.json -o personas.json`
 3. Einen `adapter.py` für das Produkt schreiben (`examples/adapter_demo.py` dient als Vorlage).
-4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
+4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md` (mit `--control` erneut ausführen: das Produkt wird absichtlich verfälscht, um zu sehen, ob die Erwartungen es bemerken)
 5. `python3 scripts/measure_pages.py --base URL --routes "" page1 page2 --locale ja-JP --locale en-US -o pages.json`
 6. `python3 scripts/journey_sim.py personas.json pages.json journey.json -o JOURNEY.md`
 7. `python3 scripts/ui_audit.py personas.json --config ui.json -o UI.md` (funktioniert auch mit vorhandenen Persona-Dateien)
@@ -66,6 +66,7 @@ Für das eigene Produkt:
 | `references/misuse.md` | Missbrauchs-Personas und die eigenen Dark Patterns des Produkts |
 | `references/ui.md` | UI-Ebene: Sehen, Berühren, Aufmerksamkeit, Lesen, Vertrauen; Schwellenwerte und Quellen |
 | `references/assumptions.md` | Verhaltensannahmen und Quellen |
+| `references/verification.md` | Den Lauf selbst prüfen: Vorhersagen zuerst, Kontrolllauf, Stichproben, stellvertretend getroffene Entscheidungen |
 | `references/pitfalls.md` | Typische Fallen (Sprache des Headless-Browsers, Format gespeicherter Werte, Verschiebung der Zufallszahlen u. a.) |
 | `references/bibliography.md` | Literaturverzeichnis (PDFs aus urheberrechtlichen Gründen nicht enthalten) |
 | `examples/presets/` | Spezifikationsvorlagen für die acht Produkttypen oben |
