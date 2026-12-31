@@ -67,6 +67,10 @@ PDFs are not included in this repository (copyright). Each entry says how it is 
 - Machado, G. M., Oliveira, M. M., & Fernandes, L. A. F. (2009). A physiologically-based model for simulation of color vision deficiency. *IEEE TVCG*, 15(6).
 - 日本眼科学会・日本眼科医会 (2013). 色覚の頻度（男性約5%、女性約0.2%）. 中村 (2023) も同じ値を引用.
 
+## Verification and judgement
+
+- Osmani, A. (2026). *Critical thinking when agents do the work*. — delegating versus surrendering judgement; predictions first, evidence before summaries (used in `verification.md`). Read as text supplied by the owner; practitioner essay, not a study.
+
 ## Supplied but not used
 
 - Crowl & Louvar, *Chemical Process Safety* (not about personas).

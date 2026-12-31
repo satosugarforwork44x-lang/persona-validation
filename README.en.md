@@ -46,7 +46,7 @@ For your own product:
 1. Pick the closest product type in `examples/presets/` and write `spec.json` (roles, shares, personality offsets, languages, expectations).
 2. `python3 scripts/make_personas.py spec.json --edge edge.json -o personas.json`
 3. Write an `adapter.py` for your product (`examples/adapter_demo.py` is the model).
-4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md`
+4. `python3 scripts/run_personas.py personas.json adapter.py --base URL -o REPORT.md` (run it again with `--control` to break the product on purpose and see whether the expectations notice)
 5. `python3 scripts/measure_pages.py --base URL --routes "" page1 page2 --locale ja-JP --locale en-US -o pages.json`
 6. `python3 scripts/journey_sim.py personas.json pages.json journey.json -o JOURNEY.md`
 7. `python3 scripts/ui_audit.py personas.json --config ui.json -o UI.md` (works on existing persona files too)
@@ -66,6 +66,7 @@ For your own product:
 | `references/misuse.md` | Misuse personas and the product's own dark patterns |
 | `references/ui.md` | UI layer: seeing, touching, attending, reading, trusting; thresholds and sources |
 | `references/assumptions.md` | Behaviour assumptions and sources |
+| `references/verification.md` | Checking the run itself: predictions first, control run, spot checks, decisions made for the owner |
 | `references/pitfalls.md` | Common traps (headless browser locale, stored value formats, random-seed drift and more) |
 | `references/bibliography.md` | Bibliography (PDFs not included, for copyright reasons) |
 | `examples/presets/` | Spec templates for the eight product types above |

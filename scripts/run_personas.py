@@ -2,7 +2,7 @@
 """Drive the real product with each deep persona and check its expectations.
 
 Usage:
-    python3 run_personas.py personas.json adapter.py --base URL -o REPORT.md [--width 390 --width 1280]
+    python3 run_personas.py personas.json adapter.py --base URL -o REPORT.md [--width 390 --width 1280] [--control]
 
 The adapter is a small Python file you write for your product. It must define:
 
@@ -14,6 +14,11 @@ The adapter is a small Python file you write for your product. It must define:
 Optional in the adapter:
     LOCALE = {"ja": "ja-JP", "en": "en-US"}   # persona language -> browser locale
     async def setup(page, persona, base)       # reset state (pages are reused across personas)
+    async def sabotage(page, persona, base, fault)   # break the product on purpose, in this page only (for --control)
+    FAULTS = ["name", ...]                     # faults sabotage() can cause; each run is repeated for each
+
+--control: runs the same personas after sabotage(). A run that still passes under every fault has expectations that
+cannot notice a wrong product, so its pass in the normal run proves less than it seems (references/verification.md).
 
 Checks: every string in expect.must appears in the returned text, no string in
 expect.must_not appears, no page errors, no horizontal overflow. Exit code 1 if anything fails.
@@ -62,10 +67,12 @@ def marker_coverage(personas: list[dict], rows: list[dict], emits: set | None = 
             out.append(f"`{m}` ({kind}): never returned by any run{note}")
     return out
 
-async def run_one(page, ps: dict, adapter, base: str, w: int, errors: list[str]) -> dict:
+async def run_one(page, ps: dict, adapter, base: str, w: int, errors: list[str], fault: str | None = None) -> dict:
     errors.clear()
     if hasattr(adapter, "setup"):
         await adapter.setup(page, ps, base)
+    if fault:
+        await adapter.sabotage(page, ps, base, fault)
     try:
         text = await adapter.run(page, ps, base)
     except Exception as e:  # report, keep going
@@ -77,10 +84,11 @@ async def run_one(page, ps: dict, adapter, base: str, w: int, errors: list[str])
     present = [s for s in exp.get("must_not", []) if s in text]
     return {"id": ps["id"], "role": ps["role"], "seen": sorted(set(MARKER.findall(text))), "honesty": ps.get("honesty"), "width": w,
             "ok": not (missing or present or errors or overflow > 1), "missing": missing, "present": present,
-            "errors": list(errors), "overflow": overflow, "detectable": ps.get("detectable", True)}
+            "errors": list(errors), "overflow": overflow, "detectable": ps.get("detectable", True),
+            **({"control": True, "fault": fault} if fault else {})}
 
 
-async def run_all(personas: list[dict], adapter, base: str, widths: list[int], jobs: int) -> list[dict]:
+async def run_all(personas: list[dict], adapter, base: str, widths: list[int], jobs: int, fault: str | None = None) -> list[dict]:
     """One page per (width, locale, worker), reused across personas; the adapter's setup() must reset state.
     Opening a fresh page per persona is much slower on large single-file apps."""
     from playwright.async_api import async_playwright
@@ -98,7 +106,7 @@ async def run_all(personas: list[dict], adapter, base: str, widths: list[int], j
             errors: list[str] = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             for ps in chunk:
-                out.append(await run_one(page, ps, adapter, base, w, errors))
+                out.append(await run_one(page, ps, adapter, base, w, errors, fault))
             await page.close()
 
         tasks = [worker(loc, w, ps_list[i::jobs]) for w in widths for loc, ps_list in groups.items() for i in range(jobs) if ps_list[i::jobs]]
@@ -145,6 +153,38 @@ def report(rows: list[dict], path: Path, warning: str | None = None, never: list
     return 1 if fails else 0
 
 
+async def run_control(users: list[dict], adapter, base: str, widths: list[int], jobs: int) -> list[dict]:
+    """Run every persona once per fault. FAULTS names the faults sabotage() can cause (default: one)."""
+    out = []
+    for fault in getattr(adapter, "FAULTS", ["fault"]):
+        out += await run_all(users, adapter, base, widths, jobs, fault)
+    return out
+
+
+def report_control(rows: list[dict], path: Path) -> int:
+    """A run is blind when it passes under every fault: nothing it expects could notice that the product is wrong."""
+    by: dict[tuple, list[dict]] = collections.defaultdict(list)
+    for r in rows:
+        by[(r["id"], r["width"])].append(r)
+    crashed = [r for r in rows if r["errors"]]
+    blind = [rs[0] for rs in by.values() if all(r["ok"] for r in rs)]
+    L = ["# Control run (product broken on purpose)", "",
+         f"{len(by)} runs, {len(by) - len(blind)} noticed at least one fault, {len(blind)} noticed none.", "",
+         "| Fault | Runs that noticed it |", "|---|---|"]
+    for fault in dict.fromkeys(r["fault"] for r in rows):
+        rs = [r for r in rows if r["fault"] == fault]
+        L.append(f"| {fault} | {sum(not r['ok'] for r in rs)} of {len(rs)} |")
+    if crashed:
+        L += ["", f"{len(crashed)} runs failed with a script error. That is a crash, not a check noticing a wrong result; "
+              "make sabotage() produce a plausible wrong result instead."]
+    L += ["", "## Runs that noticed no fault", "",
+          "Strengthen their expectations (ask for the correct result, not only for a result), or say in the report what they do not show.", ""]
+    L += [f"- {r['id']} ({r['role']}, {r['width']}px)" for r in blind[:200]] or ["- none"]
+    path.write_text("\n".join(L) + "\n", encoding="utf-8")
+    print(f"control: {len(by) - len(blind)}/{len(by)} runs noticed a fault, {len(crashed)} crashed -> {path}")
+    return 1 if blind or crashed else 0
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("personas", type=Path)
@@ -152,10 +192,15 @@ def main() -> None:
     ap.add_argument("--base", required=True)
     ap.add_argument("--width", action="append", type=int, default=None)
     ap.add_argument("--jobs", type=int, default=4, help="pages in parallel per width and locale")
+    ap.add_argument("--control", action="store_true", help="break the product with adapter.sabotage() and see which runs notice")
     ap.add_argument("-o", "--out", type=Path, default=Path("REPORT.md"))
     a = ap.parse_args()
     personas = json.loads(a.personas.read_text(encoding="utf-8"))["deep"]
     adapter = load_adapter(a.adapter)
+    if a.control:
+        if not hasattr(adapter, "sabotage"):
+            raise SystemExit("--control needs sabotage(page, persona, base, fault) in the adapter (see examples/adapter_demo.py)")
+        sys.exit(report_control(asyncio.run(run_control(personas, adapter, a.base, a.width or [390, 1280], a.jobs)), a.out))
     rows = asyncio.run(run_all(personas, adapter, a.base, a.width or [390, 1280], a.jobs))
     warning = honesty_effect(personas, adapter)
     if warning:

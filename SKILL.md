@@ -20,7 +20,7 @@ Reply in the user's language. Keep every number traceable to a source, or label 
 Track these as a task list.
 
 0. **Profile the product first** (`references/profile.md`): type, purpose, who it is for and **not** for (negative personas), whether minors, managed devices, sensitive use or interaction between users apply, device shares, stakes. Write it as `profile` in the spec. The generator refuses roles in `not_for` and warns about roles outside `for`. Never test the product against people it is not for; check only that they are not harmed if they arrive by mistake.
-1. **Fix the goal.** Write, in one sentence each, what the product must let a user find out or do. These become the expectations. Ask the user if unclear; do not invent goals.
+1. **Fix the goal.** Write, in one sentence each, what the product must let a user find out or do. These become the expectations. Ask the user if unclear; do not invent goals. Before the first run, write down who the owner and you expect to fail, and why; never add predictions afterwards.
 2. **Collect sources for the population.** Who uses it (roles and rough shares), what situations they are in, and typical numbers. Prefer official statistics, peer-reviewed studies and the user's own research. Record each source with sample size (n). Anything without a source is an assumption and is labelled as one.
 3. **Write the spec** (`spec.json`, see `references/persona_schema.md`): roles, weights, trait ranges, honesty mix, online layer, generation, devices, languages, and the expectations per role. Start from the closest preset in `examples/presets/` (questionnaire, content, onboarding, shop, community, game, learning, public_service; see `references/domains.md`).
 4. **Generate people.** `python3 scripts/make_personas.py spec.json -o personas.json` (deterministic seed). Two populations:
@@ -28,12 +28,12 @@ Track these as a task list.
    - **visitors**, who glance and leave (patience, reading share and entry point matter most).
    Then hand-write 10–30 **edge personas** (full list in `references/persona_schema.md`) the generator will not produce: liars, the self-deceived, people in danger, minors, third parties (professionals, family), people who only read another language, people using auto-translation, assistive-technology users, device extremes, managed devices, shared devices, and **misuse personas with their targets** (`references/misuse.md`).
 5. **Write expectations first** for every persona: what must appear, what must not appear, and whether the product can detect their bias (`detectable: false` is allowed and must be reported).
-6. **Run them through the real product.** Write a small adapter (see `scripts/run_personas.py`) that answers like the persona and reads what the product shows. Check expectations. Run at a phone width and a desktop width.
+6. **Run them through the real product.** Write a small adapter (see `scripts/run_personas.py`) that answers like the persona and reads what the product shows. Check expectations. Run at a phone width and a desktop width. Then run once more with `--control`: `sabotage()` in the adapter breaks the product in the test page only, and runs that still pass under every fault have expectations that cannot notice a wrong product (`references/verification.md`).
 7. **Estimate journeys.** Measure pages (`scripts/measure_pages.py`), then `scripts/journey_sim.py` estimates time on page, drop-out and which goals visitors reach. Its report starts with the assumptions table; keep it there.
 7b. **Check screens (UI).** With the `ui` layer, `scripts/ui_audit.py` renders each screen or design mock-up under every persona's device (phones from 320 px to tablets, laptops and desktops, portrait and landscape), font scale, colour vision, dark mode, forced colours and motion setting, and reports contrast, target size, text size, reflow, first-screen goal words, thumb reach, motion, missing names, controls that vanish in forced colours, keyboard focus, external hosts (blocked on managed networks) and load time, per screen, device class and role. It works on any persona file, including personas made before this skill (they get a `ui` block seeded by id). Mechanical checks find problems; still have a few people look at the screen. See `references/ui.md`.
 8. **When something fails, decide whose error it is**: the product's, or the persona's expectation. Fix one or the other and write down which, and why. Never silently loosen an expectation.
 9. **Optional deeper checks**: exhaustive combination checks for scoring logic (every answer combination; check monotonicity), ablation (remove questions and see how much understanding is lost), interim results (show partial results earlier and measure how many more people get something).
-10. **Report** in a table: who passes, who does not reach the goal, where people drop out, which biases go undetected, and every assumption.
+10. **Report** in a table: who passes, who does not reach the goal, where people drop out, which biases go undetected, and every assumption. Add what was **not** tried, the control run, three spot checks repeated by hand, and the decisions you made for the owner (`references/verification.md`). Never write only "all passed".
 
 ## Persona layers (details in `references/`)
 
@@ -67,10 +67,10 @@ Track these as a task list.
 - `scripts/measure_pages.py` — measure routes with Playwright: characters, blocks, links, what is visible on the first screen.
 - `scripts/journey_sim.py` — Monte Carlo of visitors over measured pages; writes a Markdown report with the assumptions table.
 - `scripts/ui_audit.py` — check screens and mock-ups under each persona's UI conditions (WCAG 2.2 thresholds; colour-vision simulation).
-- `scripts/run_personas.py` — drive the real product with an adapter and check expectations.
+- `scripts/run_personas.py` — drive the real product with an adapter and check expectations; `--control` breaks the product on purpose to test the expectations themselves.
 - `examples/presets/` — starter specs for eight product types, each with an example `profile`.
 - `examples/` — a small bilingual demo (a game check page, chosen only because it is short), its spec, adapter and edge personas, used to self-test the scripts.
-- `references/` — schema, personality, honesty, online and generation, product types, assumptions with sources, pitfalls, bibliography.
+- `references/` — schema, personality, honesty, online and generation, product types, assumptions with sources, verification, pitfalls, bibliography.
 
 ## Packaging
 
