@@ -6,6 +6,14 @@ A skill for building many realistic, source-grounded personas and using them to 
 
 Sister skills: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) (design personas from research), [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech) (technical tools), [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz) (business cases).
 
+## What you get
+
+- **Many viewpoints**: 150–350 personas per run (bundled presets), each with 14 fields such as personality, honesty, generation, device and online self-presentation — people a single maker would not think of
+- **Fewer tokens**: screens are measured by a script and only the result is read. Well-known public web app 2048: 61,277 characters of source, 1,429 characters of measurement (about 2.3%)
+- **Repeatable**: every random draw is seeded from the persona id, so the same spec gives the same people (checked twice for all 9 bundled specs). The page measurement matched on both runs
+
+How this was measured: [docs/EFFECTS.md](docs/EFFECTS.md) (measured 2027-01-01)
+
 ## What it does
 
 | Step | Contents |
@@ -55,6 +63,7 @@ For your own product:
 
 | Path | Contents |
 |---|---|
+| `docs/EFFECTS.md` | How the effects were measured, and the results |
 | `SKILL.md` | Procedure and rules |
 | `references/persona_schema.md` | Persona fields; edge personas to write by hand |
 | `references/personality.md` | Big Five, sensation seeking, Dark Triad, motives, vitality |

@@ -6,6 +6,14 @@ Ein Skill, mit dem man viele realistische, quellenbasierte Personas erstellt und
 
 Schwester-Skills: [persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder) (Design-Personas aus Nutzerforschung), [persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech) (technische Werkzeuge), [persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz) (Business Cases).
 
+## Was es bringt
+
+- **Viele Blickwinkel**: 150–350 Personas pro Lauf (mitgelieferte Vorlagen), jede mit 14 Feldern wie Persönlichkeit, Ehrlichkeit, Generation, Gerät und Selbstdarstellung im Netz
+- **Weniger Tokens**: Bildschirme misst ein Skript, gelesen wird nur das Ergebnis. Bekannte Web-App 2048: 61.277 Zeichen Quelltext, 1.429 Zeichen Messung (etwa 2,3 %)
+- **Wiederholbar**: Jeder Zufallswert hängt an der Persona-ID, gleiche Vorgabe ergibt gleiche Personen (für alle 9 Vorgaben zweimal geprüft). Auch die Seitenmessung stimmte überein
+
+Wie gemessen wurde: [docs/EFFECTS.md](docs/EFFECTS.md) (gemessen am 2027-01-01)
+
 ## Was er macht
 
 | Schritt | Inhalt |
@@ -55,6 +63,7 @@ Für das eigene Produkt:
 
 | Pfad | Inhalt |
 |---|---|
+| `docs/EFFECTS.md` | Wie die Wirkung gemessen wurde, und die Ergebnisse |
 | `SKILL.md` | Vorgehen und Regeln |
 | `references/persona_schema.md` | Felder einer Persona; Rand-Personas, die von Hand zu schreiben sind |
 | `references/personality.md` | Big Five, Sensation Seeking, Dunkle Triade, Motive, Vitalität |

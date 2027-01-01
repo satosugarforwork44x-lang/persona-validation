@@ -6,6 +6,14 @@
 
 姉妹スキル：[persona-builder](https://github.com/satosugarforwork44x-lang/persona-builder)（調査から設計用の人物像を作る）、[persona-tech](https://github.com/satosugarforwork44x-lang/persona-tech)（技術系の道具）、[persona-biz](https://github.com/satosugarforwork44x-lang/persona-biz)（事業の案件）。
 
+## 効果
+
+- **多面的な視点**：1 回で 150〜350 人の人物像を作る（付属の設定例）。一人ひとりに性格・正直さ・世代・端末・ネット上での見せ方など 14 項目があり、作り手ひとりでは想像しにくい人まで入る
+- **トークンの削減**：画面はスクリプトで測り、その結果だけを読む。有名な公開 Web アプリ（2048）では、ソース 61,277 字に対し測定結果は 1,429 字（約 2.3%）
+- **同じ結果**：人物像は id ごとに乱数の種が決まっているので、同じ設定なら毎回同じ人が作られる（付属の設定 9 つで 2 回ずつ確認）。画面の測定も 2 回で一致
+
+測り方と数字の詳細：[docs/EFFECTS.md](docs/EFFECTS.md)（2027-01-01 測定）
+
 ## できること
 
 | やること | 中身 |
@@ -55,6 +63,7 @@ cd examples && ./selftest.sh        # デモで一通り動かす（レポート
 
 | パス | 内容 |
 |---|---|
+| `docs/EFFECTS.md` | 効果の測り方と結果 |
 | `SKILL.md` | 手順と規則 |
 | `references/persona_schema.md` | 人物像の項目、手で書くべき端の人物像 |
 | `references/personality.md` | Big Five、刺激を求める傾向、ダークトライアド、動機、活力 |
